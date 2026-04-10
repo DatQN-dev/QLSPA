@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "LmdnF8Y4JtJawvJQja5SauPbEgmpkW4uPqxBif5RFQE=",
+  "Source": "SpaChatbotApi",
+  "BasePath": "_content/SpaChatbotApi",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

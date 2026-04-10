@@ -1,0 +1,6 @@
+@SpaChatbotApi_HostAddress = http://localhost:5086
+
+GET {{SpaChatbotApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
