@@ -1,0 +1,330 @@
+/* Nhúng Font chữ hiện đại và sang trọng */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --contact-bg: #ffffff;
+  --contact-surface: #fdf8fa;
+  --contact-text: #2c1f29;
+  --contact-muted: #8c7b86;
+  --contact-primary: #ff4b6b;
+  --contact-secondary: #ff7eb3;
+  --contact-border: rgba(255, 75, 107, 0.15);
+  --contact-shadow: 0 10px 30px rgba(255, 75, 107, 0.08);
+  --contact-shadow-hover: 0 15px 40px rgba(255, 75, 107, 0.15);
+}
+
+.contact {
+  padding: 80px 0 100px;
+  background: linear-gradient(
+    180deg,
+    var(--contact-bg) 0%,
+    var(--contact-surface) 100%
+  );
+  width: 100%;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--contact-text);
+}
+
+/* GIỮ NỘI DUNG Ở GIỮA - CHỐNG TRÀN */
+.contact__container {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 0 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- Các thẻ thông tin liên hệ (Cards) --- */
+.contact__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 50px;
+}
+
+.contactCard {
+  --delay: 0s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  border: 1px solid var(--contact-border);
+  box-shadow: var(--contact-shadow);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: fadeUp 0.6s ease-out both;
+  animation-delay: var(--delay);
+}
+
+/* Hiệu ứng Hover cho thẻ */
+.contactCard:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--contact-shadow-hover);
+  border-color: var(--contact-secondary);
+}
+
+/* Icon trong thẻ */
+.contactCard svg {
+  font-size: 22px;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--contact-primary),
+    var(--contact-secondary)
+  );
+  padding: 12px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 4px 12px rgba(255, 75, 107, 0.3);
+  transition: transform 0.3s ease;
+}
+
+.contactCard:hover svg {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.contactCard h4 {
+  margin: 0 0 4px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--contact-text);
+}
+
+.contactCard p,
+.contactCard a {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--contact-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.contactCard a:hover {
+  color: var(--contact-primary);
+}
+
+/* --- Grid chính (Form + Map) --- */
+.contact__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  animation: fadeUp 0.8s ease-out both;
+  animation-delay: 0.2s;
+}
+
+/* --- Khung Form --- */
+.contact__formBox {
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+  border: 1px solid var(--contact-border);
+  box-shadow: var(--contact-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.contact .kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--contact-primary);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.contact__title {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  margin: 0 0 10px 0;
+  line-height: 1.2;
+
+  /* Gradient text tự động chạy */
+  background: linear-gradient(
+    135deg,
+    var(--contact-primary) 0%,
+    var(--contact-secondary) 50%,
+    var(--contact-primary) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: titleGradientFlow 4s linear infinite;
+}
+
+.contact__p {
+  color: var(--contact-muted);
+  margin: 0 0 30px 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* --- Form Input Styles --- */
+.cform {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cform__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cform input,
+.cform textarea {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(0, 0, 0, 0.08);
+  background: #fcfcfc;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--contact-text);
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.cform textarea {
+  resize: vertical;
+}
+
+.cform input::placeholder,
+.cform textarea::placeholder {
+  color: #adb5bd;
+}
+
+/* Hiệu ứng khi nhấp vào ô nhập liệu (Focus) */
+.cform input:focus,
+.cform textarea:focus {
+  border-color: var(--contact-secondary);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 126, 179, 0.15);
+}
+
+/* --- Nút Gửi --- */
+.cform__btn {
+  background: linear-gradient(
+    270deg,
+    var(--contact-primary),
+    var(--contact-secondary),
+    var(--contact-primary)
+  );
+  background-size: 200% auto;
+  color: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(255, 75, 107, 0.25);
+  transition: all 0.3s ease;
+  animation: gradientFlow 4s ease infinite;
+  margin-top: 10px;
+}
+
+.cform__btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 25px rgba(255, 75, 107, 0.35);
+}
+
+.cform__btn:active {
+  transform: scale(0.98);
+}
+
+.cform__btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --- Map Style --- */
+.contact__map {
+  border-radius: 24px;
+  overflow: hidden;
+  height: 100%;
+  min-height: 450px;
+  box-shadow: var(--contact-shadow);
+  border: 1px solid var(--contact-border);
+  background: #eee; /* Màu nền chờ load map */
+  position: relative;
+}
+
+.contact__map iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* --- Keyframes (Hiệu ứng) --- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes titleGradientFlow {
+  0% {
+    background-position: 0% auto;
+  }
+  100% {
+    background-position: 200% auto;
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .contact__map {
+    min-height: 350px;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact {
+    padding: 60px 0;
+  }
+  .contact__cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .contact__formBox {
+    padding: 24px;
+  }
+  .cform__row {
+    grid-template-columns: 1fr;
+  }
+}

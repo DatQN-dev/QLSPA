@@ -1,0 +1,205 @@
+/* Nền trang web (Màu xám nhạt như ảnh) */
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6f9;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+/* Card chính chứa form */
+.authCard {
+  background-color: #f8f9fb; /* Gần như trắng, giống ảnh */
+  width: 100%;
+  max-width: 480px;
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+  animation: slideUpFade 0.5s ease-out;
+}
+
+/* Header của Card */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.logoInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0095ff;
+}
+
+.icon {
+  font-size: 24px;
+}
+
+.companyName {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.viewTitle {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #111;
+  font-style: italic;
+}
+
+/* Các trường nhập liệu */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inputGroup {
+  width: 100%;
+}
+
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  background-color: #eef2f6;
+  border: 1px solid #dcdfe4;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #8892a0;
+}
+
+.input:focus {
+  border-color: #0095ff;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 149, 255, 0.15);
+}
+
+/* Hàng tùy chọn (Ghi nhớ / Quên MK) */
+.optionsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-top: -4px;
+}
+
+.optionsRight {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 13px;
+  margin-top: -4px;
+}
+
+.rememberMe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #555;
+  cursor: pointer;
+}
+
+.rememberMe input {
+  cursor: pointer;
+  accent-color: #0095ff;
+}
+
+.textLink {
+  background: none;
+  border: none;
+  color: #0095ff;
+  cursor: pointer;
+  padding: 0;
+  font-size: 13px;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* Nút Submit */
+.submitButton {
+  width: 100%;
+  padding: 14px;
+  background-color: #0095ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.3s ease;
+}
+
+.submitButton:hover {
+  background-color: #0077cc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 149, 255, 0.3);
+}
+
+.submitButton:disabled {
+  background-color: #a0cdef;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.errorMessage {
+  color: #e74c3c;
+  font-size: 13px;
+  text-align: center;
+  margin: 0;
+}
+
+/* Footer (Chuyển qua lại form) */
+.cardFooter {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardFooter p {
+  margin: 0;
+}
+
+.toggleLink {
+  color: #0095ff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.toggleLink:hover {
+  text-decoration: underline;
+  color: #0077cc;
+}
+
+/* Animation mở form */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

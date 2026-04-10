@@ -1,0 +1,67 @@
+.btt {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: var(--pink);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 9999;
+  
+  /* Hiệu ứng ẩn mặc định */
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px) scale(0.8);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(255, 79, 154, 0.4);
+}
+
+/* Khi đủ điều kiện hiện ra */
+.btt--show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.btt:hover {
+  background: #ff758c;
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(255, 79, 154, 0.5);
+}
+
+/* Hiệu ứng icon nhảy nhẹ */
+.btt__icon {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.btt:hover .btt__icon {
+  transform: translateY(-3px);
+}
+
+/* Hiệu ứng sóng lan tỏa (tùy chọn - nhìn rất nghệ) */
+.btt__wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--pink);
+  opacity: 0;
+  z-index: -1;
+}
+
+.btt--show .btt__wave {
+  animation: btt-wave 2s infinite;
+}
+
+@keyframes btt-wave {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.5); opacity: 0; }
+}

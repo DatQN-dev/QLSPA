@@ -1,0 +1,362 @@
+/* Nhúng Font chữ hiện đại và sang trọng cho Spa */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap");
+
+:root {
+  /* Tông nền trắng hồng cực nhạt, giữ sự thanh lịch */
+  --service-bg-1: #ffffff;
+  --service-bg-2: #fdf8fa;
+  --service-bg-3: #fcf4f7;
+  --service-card: rgba(255, 255, 255, 0.95);
+  --service-text: #2c1f29;
+  --service-muted: #8c7b86;
+  --service-line: rgba(255, 117, 140, 0.15);
+  --service-shadow: 0 8px 24px -8px rgba(255, 117, 140, 0.12);
+}
+
+.services {
+  position: relative;
+  overflow: hidden;
+  padding: 80px 16px 100px;
+  background: linear-gradient(
+    180deg,
+    var(--service-bg-1) 0%,
+    var(--service-bg-2) 50%,
+    var(--service-bg-3) 100%
+  );
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+.services__container {
+  position: relative;
+  z-index: 2;
+  width: min(1380px, 100%);
+  margin: 0 auto;
+}
+
+/* --- Tiêu đề to, hiện đại, Font chữ đẹp --- */
+.services__header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.services__title {
+  margin: 0;
+  /* Kích thước chữ co giãn to rõ */
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-family:
+    "Playfair Display", serif; /* Font chữ sang trọng chuyên cho Spa/Beauty */
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+
+  /* Hiệu ứng chữ Gradient tự động chuyển màu */
+  background: linear-gradient(135deg, #ff4b6b 0%, #ff7eb3 50%, #ff4b6b 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: titleGradientFlow 4s linear infinite;
+
+  text-shadow: 0 4px 12px rgba(255, 75, 107, 0.15);
+  position: relative;
+  display: inline-block;
+  padding-bottom: 12px;
+}
+
+/* Đường kẻ trang trí dưới tiêu đề */
+.services__title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, #ff7eb3, #ff4b6b);
+  border-radius: 4px;
+}
+
+/* --- Tinh cầu sáng nền --- */
+.services__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(50px);
+  opacity: 0.5;
+}
+
+.services__orb--1 {
+  width: 300px;
+  height: 300px;
+  top: -50px;
+  left: -50px;
+  background: rgba(255, 126, 179, 0.3);
+  animation: orbDrift 12s infinite alternate ease-in-out;
+}
+
+.services__orb--2 {
+  width: 400px;
+  height: 400px;
+  right: -100px;
+  top: 20%;
+  background: rgba(255, 117, 140, 0.2);
+  animation: orbDrift 15s infinite alternate-reverse ease-in-out;
+}
+
+/* --- Grid thu nhỏ để chứa được nhiều ô --- */
+.services__grid {
+  display: grid;
+  /* Kích thước ô nhỏ lại (180px) để 1 hàng hiển thị nhiều dịch vụ */
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+/* --- Thẻ Dịch Vụ (Card) --- */
+.service-card {
+  --delay: 0s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--service-line);
+  background: var(--service-card);
+  box-shadow: var(--service-shadow);
+  /* Hiệu ứng tự động trôi bồng bềnh liên tục */
+  animation:
+    cardEnter 0.6s ease-out both,
+    floatCard 5s ease-in-out infinite;
+  animation-delay: var(--delay), calc(var(--delay) + 0.3s);
+  overflow: hidden;
+}
+
+/* --- Hình ảnh --- */
+.service-card__image {
+  position: relative;
+  margin: 8px 8px 0;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.service-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Hình ảnh tự động zoom ra vào chậm rãi */
+  animation: autoZoom 8s ease-in-out infinite alternate;
+}
+
+.service-card__duration {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--service-text);
+  font-size: 0.7rem;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Nội dung thẻ --- */
+.service-card__body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.service-card__name {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: var(--service-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+
+.service-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.service-card__meta-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 117, 140, 0.05);
+}
+
+.service-card__meta-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--service-muted);
+  font-weight: bold;
+}
+
+.service-card__meta-value {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #ff4b6b; /* Màu nhấn giá tiền */
+}
+
+/* --- Nút Đặt lịch (Tự động chuyển màu & Phát sóng âm) --- */
+.service-card__book-btn {
+  margin-top: auto;
+  width: 100%;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  cursor: pointer;
+
+  /* Màu nền gradient hồng - cam đào nổi bật */
+  background: linear-gradient(270deg, #ff7eb3, #ff758c, #ff4b6b, #ff7eb3);
+  background-size: 300% 300%;
+
+  /* Animation tự động chạy nền và phát sáng */
+  animation:
+    gradientFlow 3s ease infinite,
+    pulseGlow 2s infinite;
+  transition: transform 0.2s ease;
+}
+
+.service-card__book-btn:active {
+  transform: scale(0.95);
+}
+
+/* --- Trạng thái loading/trống --- */
+.services__state {
+  grid-column: 1 / -1;
+  padding: 30px;
+  text-align: center;
+  color: var(--service-muted);
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  border: 1px dashed var(--service-line);
+}
+
+/* =========================================
+   KEYFRAMES - CÁC HIỆU ỨNG TỰ ĐỘNG
+   ========================================= */
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Thẻ lơ lửng nhẹ */
+@keyframes floatCard {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Ảnh tự zoom */
+@keyframes autoZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+/* Nền gradient của nút chạy ngang */
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Sóng tỏa ra từ nút (Pulse) */
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 75, 107, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(255, 75, 107, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 75, 107, 0);
+  }
+}
+
+/* Nền mờ di chuyển */
+@keyframes orbDrift {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(30px, 30px);
+  }
+}
+
+/* Gradient chữ tiêu đề chạy */
+@keyframes titleGradientFlow {
+  0% {
+    background-position: 0% auto;
+  }
+  100% {
+    background-position: 200% auto;
+  }
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .services {
+    padding: 60px 12px 80px;
+  }
+  .services__header {
+    margin-bottom: 30px;
+  }
+  .services__grid {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(150px, 1fr)
+    ); /* Cột nhỏ hơn trên mobile */
+    gap: 12px;
+  }
+  .service-card__name {
+    font-size: 0.95rem;
+  }
+  .service-card__book-btn {
+    font-size: 0.8rem;
+    padding: 10px;
+  }
+}

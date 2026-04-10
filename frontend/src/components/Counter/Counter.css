@@ -1,0 +1,108 @@
+.counter {
+  position: relative;
+  padding: 100px 0;
+  width: 100%;
+  overflow: hidden;
+  background-color: #000; /* Nền tối để làm nổi bật ảnh */
+}
+
+/* QUAN TRỌNG: Khống chế độ rộng nội dung */
+.counter__container {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 0 20px;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.counter__bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1800&q=80");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.6;
+  z-index: 1;
+}
+
+.counter__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.4), rgba(0,0,0,0.7));
+  z-index: 2;
+}
+
+.counter__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+/* Card thiết kế theo kiểu nổi khối Glassmorphism */
+.counter-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.4s ease;
+}
+
+.counter-card:hover {
+  transform: translateY(-10px);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--pink);
+}
+
+.counter-card__icon {
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+}
+
+.counter-card__icon svg {
+  font-size: 32px;
+  color: #fff;
+}
+
+.counter-card__label {
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  color: #fff;
+  margin-bottom: 25px;
+  font-weight: 500;
+}
+
+/* Vòng tròn chứa số nhảy */
+.counter-card__value {
+  width: 110px;
+  height: 110px;
+  background: linear-gradient(135deg, var(--pink), #ff758c);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(255, 79, 154, 0.4);
+  border: 4px solid rgba(255, 255, 255, 0.1);
+}
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+  .counter__grid {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,529 @@
+/* =========================================
+   Biến màu sắc & Cấu hình chung (Magazine Theme)
+========================================= */
+:root {
+  --primary-pink: #ff4fa0;
+  --primary-purple: #b35cff;
+  --gradient-main: linear-gradient(135deg, #ff4fa0, #b35cff);
+  --gradient-hover: linear-gradient(135deg, #ff7ab8, #c685ff);
+  --text-dark: #1d1720;
+  --text-gray: #6b636a;
+  --bg-light: #fcf9fb;
+  --card-bg: #ffffff;
+  --shadow-soft: 0 15px 35px rgba(255, 79, 160, 0.05);
+  --shadow-hover: 0 20px 40px rgba(179, 92, 255, 0.15);
+  --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.spa-blog-page {
+  background: var(--bg-light);
+  /* Dùng hệ font sans-serif siêu an toàn, KHÔNG LỖI DẤU TIẾNG VIỆT */
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+.spa-container {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* =========================================
+   1. Hero Section (Banner)
+========================================= */
+.spa-blog-hero {
+  position: relative;
+  min-height: 400px;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1600&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Parallax effect */
+  overflow: hidden;
+}
+
+.spa-blog-hero__overlay {
+  background: linear-gradient(
+    to right,
+    rgba(29, 23, 32, 0.8),
+    rgba(255, 79, 160, 0.3)
+  );
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.spa-blog-hero__content {
+  text-align: center;
+  color: #fff;
+  animation: slideDownFade 1s ease-out;
+}
+
+.spa-blog-hero__content h1 {
+  margin: 0 0 16px;
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.1;
+  font-weight: 800;
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  letter-spacing: -1px;
+}
+
+.spa-blog-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.spa-blog-breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-breadcrumb a:hover {
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+.spa-blog-breadcrumb .separator {
+  width: 6px;
+  height: 6px;
+  background: var(--primary-pink);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-pink);
+}
+
+/* =========================================
+   2. Tiêu đề chung (Section Head)
+========================================= */
+.spa-blog-intro {
+  padding: 100px 0 20px;
+}
+
+.spa-section-head {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 50px;
+}
+
+.spa-section-label {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--primary-purple);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.spa-section-label::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 3px;
+  background: var(--gradient-main);
+  border-radius: 3px;
+}
+
+.spa-section-head h2 {
+  margin: 0 0 20px;
+  font-size: clamp(32px, 4.5vw, 50px);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.spa-section-head p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text-gray);
+}
+
+/* =========================================
+   3. Danh sách Bài viết (Grid Cards)
+========================================= */
+.spa-blog-list {
+  padding: 0 0 100px;
+}
+
+.spa-blog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+/* Thẻ bài viết */
+.spa-blog-card {
+  background: var(--card-bg);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255, 79, 160, 0.05);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-card:hover {
+  transform: translateY(-12px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(255, 79, 160, 0.2);
+}
+
+/* Phần Ảnh (Kèm hiệu ứng Glassmorphism) */
+.spa-blog-card__imageWrap {
+  position: relative;
+  display: block;
+  height: 250px;
+  overflow: hidden;
+  background: #fdf6f9;
+}
+
+.spa-blog-card__imageWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.spa-blog-card:hover .spa-blog-card__imageWrap img {
+  transform: scale(1.1) rotate(2deg); /* Phóng to và xoay nhẹ ảnh */
+}
+
+/* Lớp kính mờ overlay trên ảnh */
+.spa-blog-card__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(179, 92, 255, 0.6);
+  backdrop-filter: blur(4px); /* Hiệu ứng kính mờ */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-card:hover .spa-blog-card__overlay {
+  opacity: 1;
+}
+
+/* Chữ Đọc bài viết trượt lên */
+.read-more-text {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 2px solid #fff;
+  padding: 10px 24px;
+  border-radius: 30px;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+
+.spa-blog-card:hover .read-more-text {
+  transform: translateY(0);
+}
+
+/* Nội dung bài viết */
+.spa-blog-card__content {
+  padding: 30px 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.spa-blog-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a59b9d;
+}
+
+.spa-blog-card__meta .date {
+  color: var(--primary-pink);
+}
+
+.spa-blog-card__meta .dot {
+  color: #ddd;
+}
+
+.spa-blog-card__content h3 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.spa-blog-card__content h3 a {
+  color: var(--text-dark);
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-card:hover .spa-blog-card__content h3 a {
+  color: var(--primary-purple); /* Đổi màu tiêu đề khi hover card */
+}
+
+.description-truncate {
+  margin: 0 0 24px;
+  color: var(--text-gray);
+  line-height: 1.7;
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+/* Link Xem chi tiết + Mũi tên trượt */
+.spa-blog-card__footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(255, 79, 160, 0.2);
+}
+
+.spa-blog-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary-pink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-link .arrow {
+  margin-left: 8px;
+  font-size: 18px;
+  transition: transform 0.3s ease;
+}
+
+.spa-blog-card:hover .spa-blog-link {
+  color: var(--primary-purple);
+}
+
+.spa-blog-card:hover .spa-blog-link .arrow {
+  transform: translateX(8px); /* Mũi tên đẩy sang phải */
+}
+
+/* Loading & Empty state */
+.spa-blog-loading,
+.spa-blog-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: var(--text-gray);
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  border: 1px dashed rgba(255, 79, 160, 0.3);
+}
+
+/* =========================================
+   4. Khối Kêu gọi hành động (CTA Box)
+========================================= */
+.spa-blog-cta {
+  padding: 0 0 100px;
+}
+
+.spa-blog-cta__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 50px 60px;
+  border-radius: 30px;
+  background: var(--gradient-main);
+  color: #fff;
+  box-shadow: 0 25px 50px rgba(179, 92, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Đốm sáng chuyển động nền CTA */
+.spa-blog-cta__box::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 400px;
+  height: 400px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: pulseGlow 4s infinite alternate;
+}
+
+.cta-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.cta-content .text-white {
+  color: #fff;
+}
+
+.cta-content .text-white::after {
+  background: #fff; /* Vạch gạch chân màu trắng */
+}
+
+.cta-content h2 {
+  margin: 0 0 16px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.cta-content p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Nút bấm Đặt lịch (Hiệu ứng lướt sáng) */
+.spa-blog-btn--light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  height: 56px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--primary-purple);
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  transition: var(--transition-smooth);
+}
+
+.spa-blog-btn--light::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(179, 92, 255, 0.2),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: all 0.5s ease;
+}
+
+.spa-blog-btn--light:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+  color: var(--primary-pink);
+}
+
+.spa-blog-btn--light:hover::after {
+  left: 200%;
+}
+
+/* =========================================
+   5. Animations (Keyframes)
+========================================= */
+@keyframes slideDownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0.8;
+  }
+}
+
+/* =========================================
+   6. Responsive (Tablet & Mobile)
+========================================= */
+@media (max-width: 1024px) {
+  .spa-blog-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .spa-blog-cta__box {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 50px 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .spa-blog-hero,
+  .spa-blog-hero__overlay {
+    min-height: 300px;
+  }
+
+  .spa-blog-intro {
+    padding: 70px 0 20px;
+  }
+
+  .spa-blog-list {
+    padding-bottom: 70px;
+  }
+
+  .spa-blog-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .spa-blog-card__imageWrap {
+    height: 230px;
+  }
+
+  .spa-blog-cta {
+    padding-bottom: 70px;
+  }
+
+  .spa-blog-cta__box {
+    padding: 40px 24px;
+    gap: 30px;
+  }
+}

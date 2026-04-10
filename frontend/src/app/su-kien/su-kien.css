@@ -1,0 +1,592 @@
+/* =========================================
+   Biến màu sắc & Cấu hình chung (Event Theme)
+========================================= */
+:root {
+  --primary-pink: #ff4f9a;
+  --primary-purple: #b96bff;
+  --primary-gold: #d4af37;
+  --gradient-main: linear-gradient(135deg, #ff4f9a, #b96bff);
+  --text-dark: #1d1720;
+  --text-gray: #6d6d6d;
+  --bg-light: #fbf9fb;
+  --card-bg: #ffffff;
+  --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 20px 45px rgba(255, 79, 154, 0.15);
+  --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.spa-event-page {
+  background: var(--bg-light);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+}
+
+.spa-container {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* =========================================
+   1. Hero Section (Banner)
+========================================= */
+.spa-event-hero {
+  position: relative;
+  min-height: 420px;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1600&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Parallax effect */
+}
+
+.spa-event-hero__overlay {
+  background: linear-gradient(
+    135deg,
+    rgba(29, 23, 32, 0.8),
+    rgba(255, 79, 154, 0.3)
+  );
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  backdrop-filter: blur(2px);
+}
+
+.spa-event-hero__content {
+  text-align: center;
+  color: #fff;
+  animation: fadeInDown 1s ease-out;
+}
+
+.spa-event-hero__content h1 {
+  margin: 0 0 16px;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 700;
+  line-height: 1.1;
+  font-family: Georgia, "Times New Roman", serif;
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+.spa-event-breadcrumb {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.spa-event-breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.spa-event-breadcrumb a:hover {
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.spa-event-breadcrumb .separator {
+  width: 6px;
+  height: 6px;
+  background: var(--primary-pink);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-pink);
+}
+
+/* =========================================
+   2. Heading & Text
+========================================= */
+.spa-event-list {
+  padding: 100px 0 120px;
+}
+
+.spa-section-head {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 50px;
+}
+
+.spa-section-label {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--primary-pink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.spa-section-label::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 2px;
+  background: var(--primary-pink);
+  border-radius: 2px;
+}
+
+.spa-section-head h2 {
+  margin: 0 0 20px;
+  color: var(--text-dark);
+  font-size: clamp(34px, 4.5vw, 56px);
+  line-height: 1.2;
+  font-weight: 700;
+  font-family: "Times New Roman", serif;
+}
+
+.spa-section-head p {
+  margin: 0;
+  color: var(--text-gray);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* =========================================
+   3. Tabs Danh Mục (Filter)
+========================================= */
+.spa-event-filter-wrapper {
+  margin-bottom: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.spa-event-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+}
+
+.spa-event-tab {
+  position: relative;
+  background: transparent;
+  color: var(--text-gray);
+  padding: 12px 28px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  z-index: 1;
+}
+
+.spa-event-tab:hover {
+  color: var(--primary-pink);
+}
+
+.spa-event-tab.active {
+  color: #fff;
+}
+
+/* Thanh trượt background cho Tab active */
+.active-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--gradient-main);
+  border-radius: 999px;
+  z-index: -1;
+  box-shadow: 0 8px 20px rgba(255, 79, 154, 0.4);
+}
+
+.spa-event-category-note {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 50px;
+  padding: 20px 30px;
+  background: #fff;
+  border-radius: 20px;
+  border-left: 4px solid var(--primary-pink);
+  box-shadow: var(--shadow-soft);
+}
+
+.spa-event-category-note h3 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: var(--text-dark);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.spa-event-category-note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-gray);
+}
+
+/* =========================================
+   4. Grid Sự Kiện (Cards)
+========================================= */
+.spa-event-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 3 cột cho PC */
+  gap: 30px;
+}
+
+.spa-event-card {
+  background: var(--card-bg);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-smooth);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  transform: translateZ(0); /* Bật Hardware acceleration */
+}
+
+/* Hiệu ứng viền sáng chạy qua khi hover */
+.spa-event-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: all 0.6s ease;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.spa-event-card:hover {
+  transform: translateY(-12px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(255, 79, 154, 0.2);
+}
+
+.spa-event-card:hover::before {
+  left: 200%;
+}
+
+/* Ảnh của Card */
+.spa-event-card__imageWrap {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  overflow: hidden;
+}
+
+.spa-event-card__imageWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.spa-event-card:hover .spa-event-card__imageWrap img {
+  transform: scale(1.1); /* Zoom ảnh chậm rãi */
+}
+
+/* Lớp phủ mờ lên ảnh để chữ hiển thị rõ */
+.spa-event-card__imageWrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.1),
+    rgba(0, 0, 0, 0.5)
+  );
+  opacity: 0;
+  transition: var(--transition-smooth);
+}
+
+.spa-event-card:hover .spa-event-card__imageWrap::after {
+  opacity: 1;
+}
+
+/* Tờ lịch ngày tháng góc trái trên (Tính năng độc quyền) */
+.spa-event-card__calendar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 55px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(5px);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  overflow: hidden;
+}
+
+.spa-event-card__calendar .day {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.spa-event-card__calendar .month {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--primary-pink);
+  width: 100%;
+  text-align: center;
+  padding: 4px 0;
+  margin-top: auto;
+  text-transform: uppercase;
+}
+
+.spa-event-card__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: #f1f1f1;
+  color: #999;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* Nội dung của Card */
+.spa-event-card__content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  background: #fff;
+  z-index: 2; /* Tránh nằm dưới gradient ảnh */
+}
+
+/* Nhãn Trạng thái (Sắp diễn ra / Đã qua) */
+.status-badge {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-badge.upcoming {
+  background: rgba(255, 79, 154, 0.1);
+  color: var(--primary-pink);
+  animation: pulseBadge 2s infinite; /* Nhịp đập thu hút đăng ký */
+}
+
+.status-badge.past {
+  background: #f0f0f0;
+  color: #888;
+}
+
+.spa-event-card__content h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--text-dark);
+  font-family: "Times New Roman", serif;
+  transition: color 0.3s ease;
+}
+
+.spa-event-card:hover .spa-event-card__content h3 {
+  color: var(--primary-purple);
+}
+
+.description-truncate {
+  margin: 0 0 20px;
+  color: var(--text-gray);
+  font-size: 15px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+/* Dòng Thông tin (Meta) */
+.spa-event-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #fcf9fc;
+  border-radius: 12px;
+  border-left: 3px solid var(--primary-purple);
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+.meta-item .icon {
+  font-size: 16px;
+}
+
+/* Nút Đăng ký / Xem chi tiết */
+.spa-event-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--gradient-main);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition-smooth);
+  box-shadow: 0 5px 15px rgba(255, 79, 154, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.spa-event-card__btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: all 0.4s ease;
+}
+
+.spa-event-card:hover .spa-event-card__btn::after {
+  left: 100%;
+}
+
+.spa-event-card__btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 79, 154, 0.4);
+}
+
+.spa-event-card__btn.disabled {
+  background: #e0e0e0;
+  color: #888;
+  box-shadow: none;
+  pointer-events: none; /* Khóa nút nếu sự kiện đã qua */
+}
+
+/* Loading & Trống */
+.spa-event-loading,
+.spa-event-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 18px;
+  color: var(--text-gray);
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* =========================================
+   5. Keyframes (Hiệu ứng)
+========================================= */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseBadge {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 79, 154, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 79, 154, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 79, 154, 0);
+  }
+}
+
+/* =========================================
+   6. Responsive Design
+========================================= */
+@media (max-width: 1024px) {
+  .spa-event-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 cột trên Tablet */
+  }
+}
+
+@media (max-width: 768px) {
+  .spa-event-hero,
+  .spa-event-hero__overlay {
+    min-height: 320px;
+  }
+
+  .spa-event-list {
+    padding: 60px 0 80px;
+  }
+
+  .spa-event-tabs {
+    flex-direction: column;
+    width: 100%;
+    border-radius: 20px;
+    padding: 15px;
+  }
+
+  .spa-event-tab {
+    width: 100%;
+    text-align: center;
+    border-radius: 12px;
+  }
+
+  .active-indicator {
+    border-radius: 12px;
+  }
+
+  .spa-event-grid {
+    grid-template-columns: 1fr; /* 1 cột trên Mobile */
+    gap: 24px;
+  }
+
+  .spa-event-card__imageWrap {
+    height: 220px;
+  }
+
+  .spa-event-category-note {
+    padding: 15px 20px;
+  }
+}

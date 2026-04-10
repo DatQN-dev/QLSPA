@@ -1,0 +1,504 @@
+/* =========================================
+   Biến màu sắc & Cấu hình chung (Spa Theme)
+========================================= */
+:root {
+  --primary-pink: #ff4fa0;
+  --primary-purple: #b35cff;
+  --gradient-main: linear-gradient(135deg, #ff4fa0, #b35cff);
+  --gradient-hover: linear-gradient(135deg, #ff7ab8, #c685ff);
+  --text-dark: #1d1720;
+  --text-gray: #6b636a;
+  --bg-light: #fdfafb;
+  --card-bg: #ffffff;
+  --shadow-soft: 0 15px 35px rgba(255, 79, 160, 0.05);
+  --shadow-hover: 0 20px 45px rgba(179, 92, 255, 0.15);
+  --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.spa-contact-page {
+  background: var(--bg-light);
+  /* KHÔNG DÙNG GEORGIA ĐỂ CHỐNG LỖI TÁCH DẤU TIẾNG VIỆT */
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+.spa-container {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* =========================================
+   1. Hero Section (Banner)
+========================================= */
+.spa-contact-hero {
+  position: relative;
+  min-height: 380px;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1600&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Hiệu ứng Parallax nhẹ */
+}
+
+.spa-contact-hero__overlay {
+  width: 100%;
+  min-height: 380px;
+  background: linear-gradient(
+    to right,
+    rgba(29, 23, 32, 0.8),
+    rgba(255, 79, 160, 0.3)
+  );
+  display: flex;
+  align-items: center;
+  backdrop-filter: blur(2px);
+}
+
+.spa-contact-hero__content {
+  text-align: center;
+  color: #fff;
+  width: 100%;
+  animation: fadeInDown 1s ease-out;
+}
+
+.spa-contact-hero__content h1 {
+  margin: 0 0 16px;
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  letter-spacing: -1px;
+}
+
+.spa-contact-breadcrumb {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.spa-contact-breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.spa-contact-breadcrumb a:hover {
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+.spa-contact-breadcrumb span {
+  color: var(--primary-pink);
+}
+
+/* =========================================
+   2. Tiêu đề (Section Head)
+========================================= */
+.spa-contact-section {
+  padding: 100px 0;
+}
+
+.spa-section-head {
+  max-width: 760px;
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+.spa-section-label {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--primary-purple);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative;
+  background: transparent;
+}
+
+.spa-section-label::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 3px;
+  background: var(--gradient-main);
+  border-radius: 3px;
+}
+
+.spa-section-head h2 {
+  margin: 0 0 20px;
+  font-size: clamp(32px, 4.5vw, 46px);
+  line-height: 1.25;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.spa-section-head p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--text-gray);
+}
+
+/* =========================================
+   3. Info Cards (Địa chỉ, SĐT, Email)
+========================================= */
+.spa-contact-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin-bottom: 60px;
+}
+
+.spa-contact-info__item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 30px 24px;
+  border-radius: 24px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255, 79, 160, 0.05);
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.spa-contact-info__item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--gradient-main);
+  opacity: 0;
+  transition: var(--transition-smooth);
+}
+
+.spa-contact-info__item:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-hover);
+  border-color: rgba(255, 79, 160, 0.2);
+}
+
+.spa-contact-info__item:hover::before {
+  opacity: 1;
+}
+
+.spa-contact-info__icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff0f5, #f5e6ff);
+  color: var(--primary-pink);
+  font-size: 26px;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.spa-contact-info__item:hover .spa-contact-info__icon {
+  background: var(--gradient-main);
+  color: #fff;
+  transform: rotateY(180deg); /* Xoay icon mượt mà khi hover */
+}
+
+.spa-contact-info__item span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-gray);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.spa-contact-info__item strong {
+  font-size: 18px;
+  color: var(--text-dark);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* =========================================
+   4. Khung Form & Map
+========================================= */
+.spa-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: stretch;
+}
+
+/* Phần Form */
+.spa-contact-formWrap {
+  padding: 50px 40px;
+  border-radius: 30px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255, 79, 160, 0.08);
+  position: relative;
+}
+
+.spa-contact-formWrap__label {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--primary-pink);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.spa-contact-formWrap h3 {
+  margin: 0 0 16px;
+  font-size: 32px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.spa-contact-formWrap p {
+  margin: 0 0 30px;
+  color: var(--text-gray);
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+/* Form Inputs */
+.spa-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.spa-contact-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.spa-contact-form input,
+.spa-contact-form textarea {
+  width: 100%;
+  border: 2px solid #f0e6eb;
+  background: #faf7f9;
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: 15px;
+  color: var(--text-dark);
+  outline: none;
+  font-family: inherit;
+  transition: var(--transition-smooth);
+}
+
+.spa-contact-form input::placeholder,
+.spa-contact-form textarea::placeholder {
+  color: #a59b9d;
+}
+
+.spa-contact-form input:hover,
+.spa-contact-form textarea:hover {
+  border-color: #e6ccd6;
+}
+
+.spa-contact-form input:focus,
+.spa-contact-form textarea:focus {
+  border-color: var(--primary-pink);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 79, 160, 0.15); /* Hiệu ứng vòng sáng khi đang gõ */
+}
+
+.spa-contact-form textarea {
+  resize: vertical;
+  min-height: 160px;
+}
+
+/* Thông báo Gửi thành công/Thất bại */
+.spa-contact-form__message {
+  padding: 16px 20px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.spa-contact-form__message.success {
+  background: #edf9f1;
+  color: #207245;
+  border: 1px solid #bfe5cb;
+}
+
+.spa-contact-form__message.error {
+  background: #fff1f1;
+  color: #b42318;
+  border: 1px solid #f3c7c7;
+}
+
+/* Nút Submit (Gửi tin nhắn) */
+.spa-contact-form__submit {
+  width: fit-content;
+  min-width: 200px;
+  border: none;
+  border-radius: 999px;
+  padding: 16px 32px;
+  background: var(--gradient-main);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  box-shadow: 0 10px 20px rgba(179, 92, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.spa-contact-form__submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: all 0.5s ease;
+}
+
+.spa-contact-form__submit:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(179, 92, 255, 0.5);
+}
+
+.spa-contact-form__submit:hover::after {
+  left: 200%;
+}
+
+.spa-contact-form__submit:disabled {
+  background: #ddd;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+  color: #888;
+}
+
+/* Bản đồ (Map) */
+.spa-contact-mapWrap {
+  min-height: 100%;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255, 79, 160, 0.08);
+  position: relative;
+}
+
+/* Lớp phủ nhẹ giúp bản đồ tiệp màu web hơn */
+.spa-contact-mapWrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.05);
+  border-radius: 30px;
+}
+
+.spa-contact-mapWrap iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  border: 0;
+  display: block;
+  filter: contrast(1.1) saturation(1.1); /* Chỉnh màu bản đồ sáng đẹp hơn */
+}
+
+/* =========================================
+   5. Animations
+========================================= */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   6. Responsive
+========================================= */
+@media (max-width: 1024px) {
+  .spa-contact-grid {
+    grid-template-columns: 1fr; /* Rớt form và bản đồ thành 1 cột */
+  }
+
+  .spa-contact-mapWrap {
+    min-height: 450px;
+  }
+}
+
+@media (max-width: 991px) {
+  .spa-contact-hero,
+  .spa-contact-hero__overlay {
+    min-height: 320px;
+  }
+
+  .spa-contact-info {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .spa-contact-section {
+    padding: 70px 0;
+  }
+
+  .spa-section-head h2 {
+    font-size: 32px;
+  }
+
+  .spa-contact-info {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .spa-contact-formWrap {
+    padding: 30px 24px;
+    border-radius: 24px;
+  }
+
+  .spa-contact-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .spa-contact-form__submit {
+    width: 100%; /* Nút gửi tràn viền trên mobile */
+  }
+
+  .spa-contact-mapWrap iframe {
+    min-height: 350px;
+  }
+}

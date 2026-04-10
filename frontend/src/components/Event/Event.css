@@ -1,0 +1,235 @@
+/* Nhúng Font chữ hiện đại */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --event-bg: #fdf8fa; /* Trắng hồng nhạt */
+  --event-text: #2c1f29;
+  --event-muted: #8c7b86;
+  --event-primary: #ff4b6b;
+  --event-secondary: #ff7eb3;
+  --event-card-bg: rgba(255, 255, 255, 0.95);
+}
+
+.events {
+  padding: 80px 16px 100px;
+  background-color: var(--event-bg);
+  /* Dùng font hiện đại cho văn bản thường */
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.events__container {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+
+/* --- Tiêu đề --- */
+.events__header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.events__kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--event-primary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.events__title {
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-family: "Playfair Display", serif; /* Font chữ sang trọng cho tiêu đề */
+  font-weight: 800;
+  color: var(--event-text);
+  line-height: 1.2;
+}
+
+/* --- Lưới Sự kiện --- */
+.events__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* Khoảng cách giữa các thẻ ngang */
+}
+
+/* --- Thẻ Sự kiện ngang --- */
+.event-card {
+  --delay: 0s;
+  display: flex;
+  background: var(--event-card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(255, 117, 140, 0.08);
+  border: 1px solid rgba(255, 117, 140, 0.15);
+  transition: all 0.4s ease;
+  animation: fadeUp 0.6s ease-out both;
+  animation-delay: var(--delay);
+}
+
+.event-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(255, 117, 140, 0.15);
+  border-color: var(--event-secondary);
+}
+
+/* --- Hình ảnh --- */
+.event-card__media {
+  flex: 0 0 320px; /* Chiều rộng cố định cho phần ảnh trên Desktop */
+  padding: 16px;
+}
+
+.event-card__img-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.event-card__img {
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.event-card:hover .event-card__img {
+  transform: scale(1.08); /* Zoom nhẹ khi hover */
+}
+
+/* --- Nội dung --- */
+.event-card__content {
+  flex: 1;
+  padding: 30px 40px 30px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.event-card__title {
+  margin: 0 0 12px 0;
+  font-family: "Playfair Display", serif; /* Font đẹp cho tên sự kiện */
+  font-size: 1.6rem;
+  color: var(--event-text);
+  line-height: 1.3;
+}
+
+.event-card__desc {
+  color: var(--event-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Cắt gọn text nếu quá dài */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- Thông tin Meta (Ngày, Giờ, Địa điểm) --- */
+.event-card__meta {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.event-card__meta li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--event-text);
+}
+
+.meta-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 75, 107, 0.1);
+  color: var(--event-primary);
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+/* --- Nút Xem Chi Tiết --- */
+.event-card__btn {
+  align-self: flex-start;
+  padding: 10px 24px;
+  background: transparent;
+  color: var(--event-primary);
+  border: 2px solid var(--event-primary);
+  border-radius: 50px; /* Bo tròn hoàn toàn */
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.event-card__btn:hover {
+  background: linear-gradient(
+    135deg,
+    var(--event-primary),
+    var(--event-secondary)
+  );
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 6px 15px rgba(255, 75, 107, 0.3);
+}
+
+/* --- Trạng thái Loading / Empty --- */
+.events__loading,
+.events__empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--event-muted);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 16px;
+  border: 1px dashed rgba(255, 117, 140, 0.3);
+}
+
+/* Hiệu ứng trượt lên mượt mà */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Reponsive cho Điện thoại / Tablet nhỏ --- */
+@media (max-width: 768px) {
+  .event-card {
+    flex-direction: column; /* Chuyển thành xếp dọc (ảnh trên, chữ dưới) */
+  }
+
+  .event-card__media {
+    flex: auto;
+    padding: 12px 12px 0 12px;
+  }
+
+  .event-card__img-box {
+    min-height: 200px;
+  }
+
+  .event-card__content {
+    padding: 20px;
+  }
+
+  .event-card__title {
+    font-size: 1.3rem;
+  }
+
+  .event-card__meta {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

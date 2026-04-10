@@ -1,0 +1,647 @@
+/* =========================================
+   Biến màu sắc & Cấu hình chung (Premium Spa)
+========================================= */
+:root {
+  --primary-pink: #ff6b8b;
+  --primary-gold: #d4af37;
+  --gradient-gold: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+  --gradient-pink: linear-gradient(
+    135deg,
+    #ff9a9e 0%,
+    #fecfef 99%,
+    #fecfef 100%
+  );
+  --gradient-purple: linear-gradient(90deg, #b35cff, #ff4fa0);
+  --text-dark: #2c222b;
+  --text-gray: #6b636a;
+  --bg-light: #fffcfd;
+  --shadow-soft: 0 15px 35px rgba(255, 107, 139, 0.08);
+  --shadow-hover: 0 20px 45px rgba(212, 175, 55, 0.15);
+  --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.spa-about-page {
+  background: var(--bg-light);
+  color: var(--text-dark);
+  font-family:
+    "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; /* Bạn có thể đổi font tùy project */
+  overflow-x: hidden;
+}
+
+.spa-container {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+/* =========================================
+   1. Hero Section (Banner)
+========================================= */
+.spa-about-hero {
+  position: relative;
+  min-height: 400px;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1600&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* Hiệu ứng Parallax nhẹ */
+}
+
+.spa-about-hero__overlay {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to right,
+    rgba(44, 34, 43, 0.7),
+    rgba(44, 34, 43, 0.4)
+  );
+  backdrop-filter: blur(2px);
+}
+
+.spa-about-hero__content {
+  text-align: center;
+  color: #fff;
+  animation: fadeInDown 1s ease-out;
+}
+
+.spa-about-hero__content h1 {
+  margin: 0 0 16px;
+  font-size: clamp(42px, 6vw, 74px);
+  line-height: 1.1;
+  font-weight: 700;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.spa-about-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.spa-about-breadcrumb a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: var(--transition-smooth);
+}
+
+.spa-about-breadcrumb a:hover {
+  color: var(--primary-gold);
+}
+
+.spa-about-breadcrumb .separator {
+  width: 6px;
+  height: 6px;
+  background: var(--primary-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--primary-gold);
+}
+
+/* =========================================
+   2. Shared Elements & Utilities
+========================================= */
+.spa-section-head {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 55px;
+}
+
+.spa-section-label {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--primary-gold);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.spa-section-label::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 2px;
+  background: var(--primary-gold);
+  border-radius: 2px;
+}
+
+.spa-section-head h2 {
+  margin: 0 0 18px;
+  font-size: clamp(32px, 4.5vw, 48px);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.spa-section-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text-gray);
+}
+
+/* Nút bấm (Button) với hiệu ứng Shine */
+.spa-about-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  padding: 16px 32px;
+  border-radius: 50px;
+  background: var(--gradient-purple);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 1px;
+  overflow: hidden;
+  transition: var(--transition-smooth);
+  box-shadow: 0 10px 20px rgba(179, 92, 255, 0.3);
+  z-index: 1;
+}
+
+.spa-about-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  transition: var(--transition-smooth);
+  z-index: -1;
+}
+
+.spa-about-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 25px rgba(179, 92, 255, 0.5);
+}
+
+.spa-about-btn:hover::before {
+  left: 100%;
+  transition: all 0.6s ease;
+}
+
+/* =========================================
+   3. Intro Section & Video
+========================================= */
+.spa-about-intro {
+  padding: 100px 0;
+}
+
+.spa-about-intro__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.spa-about-intro__video-wrapper {
+  position: relative;
+  border-radius: 20px;
+  z-index: 1;
+}
+
+.video-decoration-box {
+  position: absolute;
+  top: -25px;
+  left: -25px;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--primary-gold);
+  border-radius: 20px;
+  z-index: -1;
+  animation: floatingBox 6s ease-in-out infinite; /* Hiệu ứng khung vàng lơ lửng */
+}
+
+.spa-about-video {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: var(--shadow-hover);
+  display: block;
+}
+
+.spa-about-intro__content h2 {
+  margin: 0 0 24px;
+  font-size: clamp(34px, 4vw, 56px);
+  line-height: 1.15;
+}
+
+.spa-about-intro__content p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text-gray);
+}
+
+/* Thống kê (Stats) */
+.spa-about-intro__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin: 40px 0;
+}
+
+.spa-about-stat {
+  padding: 24px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 107, 139, 0.2);
+  text-align: center;
+  transition: var(--transition-smooth);
+  box-shadow: var(--shadow-soft);
+}
+
+.spa-about-stat:hover {
+  transform: translateY(-8px);
+  background: #fff;
+  border-color: var(--primary-gold);
+  box-shadow: var(--shadow-hover);
+}
+
+.spa-about-stat strong {
+  display: block;
+  margin-bottom: 8px;
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.spa-about-stat span {
+  display: block;
+  font-size: 14px;
+  color: var(--text-gray);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* =========================================
+   4. Values Section
+========================================= */
+.spa-about-values {
+  padding: 100px 0;
+  background: #fff;
+}
+
+.spa-about-values__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+
+.spa-about-valueCard {
+  background: var(--bg-light);
+  border-radius: 24px;
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.spa-about-valueCard::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--gradient-purple);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.spa-about-valueCard:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-hover);
+  background: #fff;
+}
+
+.spa-about-valueCard:hover::after {
+  transform: scaleX(1);
+}
+
+.spa-about-valueCard__icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-pink);
+  color: var(--primary-gold);
+  font-size: 28px;
+  box-shadow:
+    inset 0 0 20px rgba(255, 255, 255, 0.5),
+    0 10px 20px rgba(255, 107, 139, 0.2);
+  transition: var(--transition-smooth);
+}
+
+.spa-about-valueCard:hover .spa-about-valueCard__icon {
+  transform: rotateY(180deg) scale(1.1);
+  background: var(--primary-gold);
+  color: #fff;
+}
+
+.spa-about-valueCard h3 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  color: var(--text-dark);
+}
+
+/* =========================================
+   5. Team Section
+========================================= */
+.spa-about-team {
+  padding: 100px 0;
+  background: var(--bg-light);
+}
+
+.spa-about-team__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+
+.spa-about-teamCard {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-smooth);
+}
+
+.spa-about-teamCard:hover {
+  transform: translateY(-10px);
+  box-shadow: var(--shadow-hover);
+}
+
+.spa-about-teamCard__imageWrap {
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+}
+
+.spa-about-teamCard__imageWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.spa-about-teamCard:hover .spa-about-teamCard__imageWrap img {
+  transform: scale(1.1) rotate(2deg);
+}
+
+/* Lớp phủ gradient mờ lên ảnh khi hover */
+.spa-about-teamCard__imageWrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, rgba(179, 92, 255, 0.8), transparent);
+  opacity: 0;
+  transition: var(--transition-smooth);
+  z-index: 1;
+}
+
+.spa-about-teamCard:hover .spa-about-teamCard__imageWrap::before {
+  opacity: 1;
+}
+
+.spa-about-teamCard__content {
+  background: #fff;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  transition: var(--transition-smooth);
+}
+
+.spa-about-teamCard:hover .spa-about-teamCard__content {
+  background: var(--primary-gold);
+}
+
+.spa-about-teamCard__content h3 {
+  margin: 0 0 6px;
+  color: var(--text-dark);
+  font-size: 20px;
+  font-weight: 700;
+  transition: var(--transition-smooth);
+}
+
+.spa-about-teamCard__content span {
+  color: var(--primary-pink);
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--transition-smooth);
+}
+
+.spa-about-teamCard:hover .spa-about-teamCard__content h3,
+.spa-about-teamCard:hover .spa-about-teamCard__content span {
+  color: #fff;
+}
+
+/* =========================================
+   6. CTA (Call To Action) Section
+========================================= */
+.spa-about-cta {
+  padding: 40px 0 100px;
+  background: var(--bg-light);
+}
+
+.spa-about-cta__box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 50px 60px;
+  border-radius: 30px;
+  background: var(--gradient-purple);
+  color: #fff;
+  box-shadow: 0 25px 50px rgba(179, 92, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Họa tiết mờ lấp lánh ở background CTA */
+.spa-about-cta__box::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 300px;
+  height: 300px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  filter: blur(40px);
+  animation: pulseLight 4s infinite alternate;
+}
+
+.spa-about-cta__box .spa-section-label {
+  color: var(--primary-gold);
+  margin-bottom: 12px;
+}
+
+.spa-about-cta__box .spa-section-label::after {
+  display: none; /* Ẩn gạch chân ở nút CTA */
+}
+
+.spa-about-cta__box h2 {
+  margin: 0 0 15px;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.3;
+  position: relative;
+  z-index: 2;
+}
+
+.spa-about-cta__box p {
+  margin: 0;
+  max-width: 600px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.8;
+  font-size: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.spa-about-btn--light {
+  background: #fff;
+  color: #b35cff;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.spa-about-btn--light:hover {
+  background: var(--primary-gold);
+  color: #fff;
+  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.4);
+}
+
+/* =========================================
+   7. Keyframes (Hiệu ứng chuyển động)
+========================================= */
+@keyframes floatingBox {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-10px, -15px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes pulseLight {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0.8;
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   8. Responsive (Mobile & Tablet)
+========================================= */
+@media (max-width: 1100px) {
+  .spa-about-values__grid,
+  .spa-about-team__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .spa-about-intro__grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .video-decoration-box {
+    display: none; /* Ẩn khung vàng trên tablet/mobile cho gọn */
+  }
+
+  .spa-about-intro__video-wrapper {
+    margin-bottom: 20px;
+  }
+
+  .spa-about-video {
+    min-height: 400px;
+  }
+
+  .spa-about-cta__box {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .spa-about-hero,
+  .spa-about-hero__overlay {
+    min-height: 300px;
+  }
+
+  .spa-about-intro,
+  .spa-about-values,
+  .spa-about-team {
+    padding: 60px 0;
+  }
+
+  .spa-about-intro__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .spa-about-values__grid,
+  .spa-about-team__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spa-about-teamCard__imageWrap {
+    height: 350px;
+  }
+
+  .spa-about-cta {
+    padding-bottom: 60px;
+  }
+
+  .spa-about-cta__box {
+    padding: 30px 20px;
+  }
+}

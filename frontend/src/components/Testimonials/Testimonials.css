@@ -1,0 +1,163 @@
+.testimonial {
+  position: relative;
+  padding: 100px 0;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+/* CHỐT HẠ: Giữ nội dung ở giữa */
+.testimonial__container {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 0 20px;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.testimonial__bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1800&q=80");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.5; /* Giảm opacity để nổi bật nội dung */
+  z-index: 1;
+}
+
+.testimonial__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.8) 100%);
+  z-index: 2;
+}
+
+.testimonial__header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.testimonial__kicker {
+  color: var(--pink);
+  letter-spacing: 3px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.testimonial__title {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(32px, 5vw, 64px);
+  color: #fff;
+  margin-top: 10px;
+  line-height: 1.1;
+}
+
+/* Controls */
+.testimonial__controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.testimonial__arrows button {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  margin-left: 10px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: 0.3s;
+}
+
+.testimonial__arrows button:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  transform: translateY(-3px);
+}
+
+/* Grid & Card */
+.testimonial__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 30px;
+}
+
+.tcard {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 40px;
+  position: relative;
+  transition: 0.4s;
+}
+
+.tcard:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-5px);
+}
+
+.tcard__quote {
+  position: absolute;
+  top: 10px;
+  right: 30px;
+  font-size: 80px;
+  color: var(--pink);
+  opacity: 0.3;
+  font-family: serif;
+}
+
+.tcard__stars {
+  margin-bottom: 20px;
+}
+
+.tcard__stars .on { color: #ffcc00; font-size: 20px; }
+.tcard__stars .off { color: rgba(255,255,255,0.2); font-size: 20px; }
+
+.tcard__text {
+  color: #eee;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+  font-style: italic;
+}
+
+.tcard__person {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.tcard__avatar {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--pink);
+}
+
+.tcard__name {
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.tcard__role {
+  color: var(--pink);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+  .testimonial__grid { grid-template-columns: 1fr; }
+  .testimonial__title { font-size: 38px; }
+}

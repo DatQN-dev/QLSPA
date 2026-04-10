@@ -1,0 +1,303 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  --blog-bg: #ffffff;
+  --blog-text: #2c1f29;
+  --blog-muted: #8c7b86;
+  --blog-primary: #ff4b6b;
+  --blog-primary-light: #ff7eb3;
+  --blog-card-bg: #ffffff;
+}
+
+.blogs {
+  position: relative;
+  padding: 80px 16px 100px;
+  background-color: var(--blog-bg);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  overflow: hidden;
+}
+
+/* Các vòng sáng lờ mờ phía sau */
+.blogs__bg {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.blogs__bg--1 {
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -100px;
+  background: rgba(255, 126, 179, 0.2);
+}
+
+.blogs__bg--2 {
+  width: 500px;
+  height: 500px;
+  bottom: -150px;
+  right: -100px;
+  background: rgba(255, 75, 107, 0.15);
+}
+
+.blogs__container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Tiêu đề chính (Header) --- */
+.blogs__header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.blogs__kicker {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--blog-primary);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.blogs__title {
+  margin: 0;
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-family: "Playfair Display", serif; /* Font chữ sang trọng cho tiêu đề */
+  font-weight: 800;
+  color: var(--blog-text);
+  line-height: 1.2;
+}
+
+/* --- Lưới thẻ bài viết --- */
+.blogs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+/* --- Thẻ bài viết (Card) --- */
+.blogCard {
+  background: var(--blog-card-bg);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(255, 75, 107, 0.08);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display: flex;
+  flex-direction: column;
+  animation: fadeUpCard 0.8s ease-out both;
+}
+
+.blogCard:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(255, 75, 107, 0.12);
+  border-color: var(--blog-primary-light);
+}
+
+/* Phần Ảnh */
+.blogCard__media {
+  position: relative;
+  width: 100%;
+  padding-top: 65%; /* Tỉ lệ khung hình ảnh */
+  overflow: hidden;
+  display: block;
+}
+
+.blogCard__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.blogCard:hover .blogCard__img {
+  transform: scale(1.08); /* Phóng to nhẹ ảnh khi di chuột */
+}
+
+/* Lớp phủ mờ trên ảnh */
+.blogCard__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.4) 0%, transparent 50%);
+  opacity: 0.6;
+}
+
+/* Nhãn (Badge) danh mục */
+.blogCard__badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--blog-primary);
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Phần Nội dung chữ */
+.blogCard__content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.blogCard__meta {
+  margin-bottom: 12px;
+}
+
+.blogCard__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--blog-muted);
+  font-weight: 500;
+}
+
+.blogCard__date svg {
+  color: var(--blog-primary-light);
+}
+
+.blogCard__title {
+  margin: 0 0 12px 0;
+  font-family:
+    "Playfair Display", serif; /* Áp dụng font sang cho tên bài viết */
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+.blogCard__title a {
+  color: var(--blog-text);
+  text-decoration: none;
+  transition: color 0.3s ease;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Cắt ngắn nếu quá 2 dòng */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.blogCard:hover .blogCard__title a {
+  color: var(--blog-primary);
+}
+
+.blogCard__excerpt {
+  color: var(--blog-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+  flex-grow: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Nút đọc tiếp */
+.blogCard__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blog-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  align-self: flex-start;
+}
+
+.blogCard__btn svg {
+  transition: transform 0.3s ease;
+  color: var(--blog-primary);
+}
+
+.blogCard__btn:hover {
+  color: var(--blog-primary);
+}
+
+.blogCard__btn:hover svg {
+  transform: translateX(5px); /* Mũi tên trượt qua phải */
+}
+
+/* --- Trạng thái --- */
+.blogs__empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--blog-muted);
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 75, 107, 0.3);
+}
+
+/* --- Skeleton Loading --- */
+.skeleton-box {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loadingShimmer 1.5s infinite;
+}
+
+.blogCard--skeleton .blogCard__content {
+  gap: 12px;
+}
+.skeleton-line {
+  height: 14px;
+  border-radius: 4px;
+  width: 100%;
+}
+.skeleton-line--sm {
+  height: 12px;
+  width: 40%;
+  margin-bottom: 10px;
+}
+.skeleton-line--short {
+  width: 60%;
+}
+
+@keyframes loadingShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fadeUpCard {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .blogs {
+    padding: 60px 16px;
+  }
+  .blogs__header {
+    margin-bottom: 30px;
+  }
+  .blogCard__title {
+    font-size: 1.25rem;
+  }
+}
