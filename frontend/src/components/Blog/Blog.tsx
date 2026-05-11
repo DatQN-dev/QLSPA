@@ -85,8 +85,8 @@ export default function Blogs() {
     });
   };
 
-  const getBlogHref = (item: BlogItem) => {
-    return item.SLUG ? `/blog/${item.SLUG}` : `/blog/id/${item.ID}`;
+  const getBlogHref = (_item: BlogItem) => {
+    return "https://www.vinmec.com/vie/bai-viet/cham-soc-da-mat-dung-cach-vi";
   };
 
   const getBlogImage = (item: BlogItem) => {

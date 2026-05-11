@@ -118,7 +118,7 @@ const IconCreditCard = () => (
 
 // --- TYPES ---
 type BookingStep = 1 | 2 | 3;
-type ViewMode = "booking" | "history" | "lookup";
+type ViewMode = "booking" | "lookup";
 
 type LoaiDichVu = {
   ID: number;
@@ -162,6 +162,7 @@ type LichHenHistory = {
   DICH_VU_NAME: string;
   GIA_TIEN: number;
   HINH_ANH_URL?: string | null;
+  KHACH_HANG?: { HO_TEN?: string | null };
 };
 
 // --- MOCK CATEGORIES/SERVICES ---
@@ -213,7 +214,6 @@ function formatDisplayDate(dateStr: string) {
   return String(dateStr).substring(0, 10).split("-").reverse().join("/");
 }
 
-// Cập nhật bộ trạng thái chuẩn
 function translateStatus(status: string) {
   switch (status) {
     case "PENDING":
@@ -249,7 +249,11 @@ function getStatusColor(status: string) {
 
 const stepVariants = {
   hidden: { opacity: 0, x: 20 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.3, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.3, ease: "easeOut" as const },
+  },
   exit: { opacity: 0, x: -20, transition: { duration: 0.2 } },
 };
 
@@ -258,8 +262,9 @@ export default function DatLichPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("booking");
   const [step, setStep] = useState<BookingStep>(1);
   const [submitting, setSubmitting] = useState(false);
-  const [isPaying, setIsPaying] = useState(false); // Trạng thái đang tải link thanh toán
+  const [isPaying, setIsPaying] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const [toast, setToast] = useState<{
     message: string;
@@ -299,6 +304,13 @@ export default function DatLichPage() {
   };
 
   useEffect(() => {
+    const userStorage = localStorage.getItem("user");
+    if (userStorage) {
+      setIsLoggedIn(true);
+    }
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const [cateRes, serviceRes] = await Promise.allSettled([
@@ -333,28 +345,6 @@ export default function DatLichPage() {
     };
     fetchData();
   }, []);
-
-  useEffect(() => {
-    if (viewMode === "history") {
-      const fetchHistory = async () => {
-        try {
-          const userStorage = localStorage.getItem("user");
-          if (!userStorage) return;
-          const parsedUser = JSON.parse(userStorage);
-          const accountId = parsedUser.ID;
-
-          const res = await fetch(`${API_URL}/lich-hen/tai-khoan/${accountId}`);
-          if (res.ok) {
-            const data = await res.json();
-            setHistoryList(normalizeList(data));
-          }
-        } catch (error) {
-          console.error("Lỗi lấy lịch sử:", error);
-        }
-      };
-      fetchHistory();
-    }
-  }, [viewMode]);
 
   const filteredServices = useMemo(() => {
     let result = services;
@@ -402,38 +392,44 @@ export default function DatLichPage() {
   }, [form.GIO_BAT_DAU, selectedService?.THOI_LUONG_PHUT]);
 
   useEffect(() => {
-    // 1. Lấy các tham số MoMo trả về trên thanh địa chỉ
     const params = new URLSearchParams(window.location.search);
-    const resultCode = params.get("resultCode");
-    const orderId = params.get("orderId"); // LH_34_...
+    const vnpResponseCode = params.get("vnp_ResponseCode");
+    const vnpTxnRef = params.get("vnp_TxnRef");
 
-    const verifyPayment = async () => {
-      if (resultCode === "0" && orderId) {
-        try {
-          const idLichHen = orderId.split("_")[1];
-          const res = await fetch(`${API_URL}/lich-hen/${idLichHen}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ TRANG_THAI: "DEPOSITED" }),
-          });
+    const verifyPaymentDisplay = async () => {
+      // Chỉ dùng frontend để hiển thị UI, không dùng để update Database
+      if (vnpResponseCode === "00" && vnpTxnRef) {
+        showToast("🎉 Thanh toán đặt cọc VNPay thành công!", "success");
 
-          if (res.ok) {
-            showToast("🎉 Thanh toán đặt cọc thành công!", "success");
-            window.history.replaceState(
-              {},
-              document.title,
-              window.location.pathname,
-            );
-            setViewMode("history");
-          }
-        } catch (error) {
-          console.error("Lỗi xác thực thanh toán:", error);
+        // Xóa các tham số VNPAY rườm rà trên URL đi cho gọn
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname,
+        );
+
+        // Chuyển view sang màn hình tra cứu để khách xem lại lịch
+        setViewMode("lookup");
+
+        // (Tùy chọn) Tự động tra cứu luôn số điện thoại khách vừa đặt nếu có lưu trong form
+        if (form.SO_DIEN_THOAI) {
+          setLookupPhone(form.SO_DIEN_THOAI);
+          // Bạn có thể phải bọc một chút setTimeout ở đây để đợi Backend IPN update DB xong
+          // setTimeout(() => handleLookupPhone(), 1500);
         }
+      } else if (vnpResponseCode && vnpResponseCode !== "00") {
+        showToast("Thanh toán thất bại hoặc đã bị hủy.", "error");
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname,
+        );
       }
     };
 
-    verifyPayment();
-  }, []);
+    verifyPaymentDisplay();
+  }, [form.SO_DIEN_THOAI]);
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -463,12 +459,11 @@ export default function DatLichPage() {
     return true;
   };
 
-  // --- HÀM THANH TOÁN MOMO ---
   const handlePayment = async (idLichHen: string | number) => {
     setIsPaying(true);
     try {
-      showToast("Đang tạo liên kết thanh toán MoMo...", "success");
-      const res = await fetch(`${API_URL}/lich-hen/thanh-toan-momo`, {
+      showToast("Đang tạo liên kết thanh toán VNPay...", "success");
+      const res = await fetch(`${API_URL}/lich-hen/thanh-toan-vnpay`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -478,9 +473,9 @@ export default function DatLichPage() {
       });
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.message || "Lỗi khi gọi API MoMo");
+      if (!res.ok) throw new Error(data.message || "Lỗi khi gọi API VNPay");
       if (data.payUrl) {
-        window.location.href = data.payUrl; // Chuyển hướng sang trang quét mã QR MoMo
+        window.location.href = data.payUrl;
       } else {
         throw new Error("Không nhận được đường dẫn thanh toán");
       }
@@ -493,7 +488,6 @@ export default function DatLichPage() {
     }
   };
 
-  // --- SUBMIT ĐẶT LỊCH (HỖ TRỢ THANH TOÁN LUÔN HOẶC TRẢ SAU) ---
   const submitBooking = async (payOnline: boolean) => {
     if (!selectedService) return;
     setSubmitting(true);
@@ -505,7 +499,6 @@ export default function DatLichPage() {
         accountId = parsedUser.ID;
       }
 
-      // 1. Tạo khách hàng
       const khRes = await fetch(`${API_URL}/khach-hang`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -520,7 +513,6 @@ export default function DatLichPage() {
       const khData = await khRes.json();
       if (!khRes.ok) throw new Error(khData?.message || "Lỗi tạo khách hàng.");
 
-      // 2. Tạo lịch hẹn
       const lhRes = await fetch(`${API_URL}/lich-hen`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -537,27 +529,17 @@ export default function DatLichPage() {
       if (!lhRes.ok)
         throw new Error(lhDataResult?.message || "Lỗi tạo lịch hẹn.");
 
-      // 3. Xử lý logic thanh toán nếu khách chọn
       if (payOnline) {
         await handlePayment(lhDataResult.ID);
-        return; // Dừng tại đây vì khách sẽ bị chuyển hướng sang tab khác
+        return;
       }
 
-      // Nếu không thanh toán online, hiển thị thành công và quay về tab lịch sử
       showToast("🎉 Đặt lịch thành công! Cảm ơn bạn.", "success");
-      const newBooking: LichHenHistory = {
-        ID: lhDataResult.ID || Date.now().toString(),
-        NGAY_HEN: form.NGAY_HEN,
-        GIO_BAT_DAU: form.GIO_BAT_DAU,
-        GIO_KET_THUC: form.GIO_KET_THUC,
-        TRANG_THAI: "PENDING",
-        DICH_VU_NAME: selectedService.TEN_DICH_VU,
-        GIA_TIEN: selectedService.GIA_DICH_VU || 0,
-        HINH_ANH_URL: selectedService.HINH_ANH_URL,
-      };
 
-      setHistoryList([newBooking, ...historyList]);
-      setViewMode("history");
+      setViewMode("lookup");
+      setLookupPhone(form.SO_DIEN_THOAI);
+      setHasSearched(false);
+
       setStep(1);
       setForm({
         ...form,
@@ -635,10 +617,10 @@ export default function DatLichPage() {
             exit={{ opacity: 0, y: -50 }}
             style={{
               position: "fixed",
-              top: "0",
+              top: "80px",
               left: "50%",
               transform: "translateX(-50%)",
-              zIndex: 9999,
+              zIndex: 99999,
               padding: "15px 25px",
               borderRadius: "8px",
               backgroundColor: toast.type === "success" ? "#4caf50" : "#f44336",
@@ -679,7 +661,9 @@ export default function DatLichPage() {
           <div className="spa-container">
             <div
               className="spa-view-toggle"
-              style={{ gridTemplateColumns: "repeat(3, 1fr)" }}
+              style={{
+                gridTemplateColumns: "repeat(2, 1fr)",
+              }}
             >
               <button
                 className={viewMode === "booking" ? "active" : ""}
@@ -693,18 +677,7 @@ export default function DatLichPage() {
               >
                 <IconEdit /> Đặt lịch mới
               </button>
-              <button
-                className={viewMode === "history" ? "active" : ""}
-                onClick={() => setViewMode("history")}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
-              >
-                <IconClock /> Lịch sử của tôi
-              </button>
+
               <button
                 className={viewMode === "lookup" ? "active" : ""}
                 onClick={() => setViewMode("lookup")}
@@ -1346,7 +1319,6 @@ export default function DatLichPage() {
                         </div>
                       </div>
 
-                      {/* CẬP NHẬT: THÊM NÚT THANH TOÁN MOMO Ở BƯỚC 3 */}
                       <div
                         className="spa-actions center mt-4"
                         style={{
@@ -1365,7 +1337,6 @@ export default function DatLichPage() {
                         >
                           ← Quay lại sửa
                         </button>
-
                         <button
                           type="button"
                           className="spa-btn spa-btn--primary"
@@ -1377,7 +1348,6 @@ export default function DatLichPage() {
                             ? "Đang xử lý..."
                             : "Xác nhận (Thanh toán tại Spa)"}
                         </button>
-
                         <button
                           type="button"
                           className="spa-btn spa-btn--primary"
@@ -1386,9 +1356,9 @@ export default function DatLichPage() {
                           style={{
                             padding: "15px 25px",
                             fontSize: "1.1rem",
-                            backgroundColor: "#a50064",
-                            borderColor: "#a50064",
-                            boxShadow: "0 4px 15px rgba(165, 0, 100, 0.3)",
+                            backgroundColor: "#0065ad",
+                            borderColor: "#0065ad",
+                            boxShadow: "0 4px 15px rgba(0, 101, 173, 0.3)",
                             display: "flex",
                             alignItems: "center",
                             gap: "8px",
@@ -1396,205 +1366,12 @@ export default function DatLichPage() {
                         >
                           <IconCreditCard />
                           {isPaying
-                            ? "Đang kết nối MoMo..."
-                            : `Thanh toán cọc MoMo (${formatCurrency(DEPOSIT_AMOUNT)})`}
+                            ? "Đang kết nối VNPay..."
+                            : `Thanh toán cọc VNPay (${formatCurrency(DEPOSIT_AMOUNT)})`}
                         </button>
                       </div>
                     </motion.div>
                   )}
-                </motion.div>
-              )}
-
-              {/* FLOW LỊCH SỬ */}
-              {viewMode === "history" && (
-                <motion.div
-                  key="historyFlow"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="spa-panel"
-                >
-                  <div className="spa-panel__head">
-                    <h2>Lịch Sử Đặt Lịch Của Bạn</h2>
-                    <p style={{ color: "#666", marginTop: "5px" }}>
-                      Quản lý và theo dõi các dịch vụ bạn đã đặt.
-                    </p>
-                  </div>
-
-                  <div
-                    className="spa-history-list"
-                    style={{ maxWidth: "800px", margin: "0 auto" }}
-                  >
-                    {historyList.length === 0 ? (
-                      <div
-                        className="spa-empty"
-                        style={{
-                          textAlign: "center",
-                          padding: "50px",
-                          background: "#f9f9f9",
-                          borderRadius: "12px",
-                          border: "1px dashed #ccc",
-                        }}
-                      >
-                        <h3 style={{ color: "#888", marginBottom: "15px" }}>
-                          Chưa có lịch hẹn nào
-                        </h3>
-                        <p style={{ color: "#666" }}>
-                          Bạn hãy đặt lịch để trải nghiệm dịch vụ của Spa nhé.
-                        </p>
-                        <button
-                          className="spa-btn spa-btn--primary mt-4"
-                          onClick={() => setViewMode("booking")}
-                        >
-                          Đặt lịch ngay
-                        </button>
-                      </div>
-                    ) : (
-                      historyList.map((item) => {
-                        const statusColor = getStatusColor(item.TRANG_THAI);
-                        return (
-                          <div
-                            key={item.ID}
-                            className="spa-history-card"
-                            style={{
-                              background: "#fff",
-                              border: "1px solid #eee",
-                              padding: "20px",
-                              marginBottom: "20px",
-                              borderRadius: "12px",
-                              display: "flex",
-                              flexDirection: "column",
-                              boxShadow: "0 4px 12px rgba(0,0,0,0.03)",
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: "flex",
-                                gap: "20px",
-                                alignItems: "center",
-                                width: "100%",
-                              }}
-                            >
-                              <img
-                                src={getImageSrc(item.HINH_ANH_URL)}
-                                alt={item.DICH_VU_NAME}
-                                style={{
-                                  width: "90px",
-                                  height: "90px",
-                                  borderRadius: "8px",
-                                  objectFit: "cover",
-                                }}
-                              />
-                              <div className="history-info" style={{ flex: 1 }}>
-                                <h4
-                                  style={{
-                                    margin: "0 0 10px 0",
-                                    color: "#333",
-                                    fontSize: "1.25rem",
-                                  }}
-                                >
-                                  {item.DICH_VU_NAME}
-                                </h4>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: "20px",
-                                    color: "#555",
-                                    fontSize: "1rem",
-                                  }}
-                                >
-                                  <span
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: "6px",
-                                    }}
-                                  >
-                                    <IconCalendar />{" "}
-                                    <strong style={{ color: "#333" }}>
-                                      {formatDisplayDate(item.NGAY_HEN)}
-                                    </strong>
-                                  </span>
-                                  <span
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: "6px",
-                                    }}
-                                  >
-                                    <IconClock />{" "}
-                                    <strong style={{ color: "#333" }}>
-                                      {item.GIO_BAT_DAU} - {item.GIO_KET_THUC}
-                                    </strong>
-                                  </span>
-                                  <span
-                                    style={{
-                                      display: "flex",
-                                      alignItems: "center",
-                                      gap: "6px",
-                                      color: "#e86e56",
-                                      fontWeight: "bold",
-                                    }}
-                                  >
-                                    <IconMoney />{" "}
-                                    {formatCurrency(item.GIA_TIEN)}
-                                  </span>
-                                </div>
-                              </div>
-                              <div className="history-status">
-                                <span
-                                  style={{
-                                    display: "inline-block",
-                                    padding: "8px 16px",
-                                    borderRadius: "30px",
-                                    fontSize: "0.9rem",
-                                    fontWeight: "bold",
-                                    backgroundColor: statusColor.bg,
-                                    color: statusColor.text,
-                                  }}
-                                >
-                                  {translateStatus(item.TRANG_THAI)}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* CẬP NHẬT: HIỂN THỊ NÚT THANH TOÁN CỌC KHI ĐƠN CHƯA ĐƯỢC XÁC NHẬN */}
-                            {item.TRANG_THAI === "PENDING" && (
-                              <div
-                                style={{
-                                  width: "100%",
-                                  marginTop: "15px",
-                                  paddingTop: "15px",
-                                  borderTop: "1px dashed #eee",
-                                  display: "flex",
-                                  justifyContent: "flex-end",
-                                }}
-                              >
-                                <button
-                                  className="spa-btn spa-btn--primary"
-                                  style={{
-                                    backgroundColor: "#a50064",
-                                    borderColor: "#a50064",
-                                    padding: "8px 20px",
-                                    fontSize: "0.95rem",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "6px",
-                                  }}
-                                  onClick={() => handlePayment(item.ID)}
-                                  disabled={isPaying}
-                                >
-                                  <IconCreditCard /> Thanh toán cọc ngay (
-                                  {formatCurrency(DEPOSIT_AMOUNT)})
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
                 </motion.div>
               )}
 
@@ -1792,7 +1569,6 @@ export default function DatLichPage() {
                                   </div>
                                 </div>
 
-                                {/* CẬP NHẬT: HIỂN THỊ NÚT THANH TOÁN CỌC Ở MÀN TRA CỨU */}
                                 {item.TRANG_THAI === "PENDING" && (
                                   <div
                                     style={{

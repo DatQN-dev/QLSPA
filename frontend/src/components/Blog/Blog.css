@@ -300,4 +300,8 @@
   .blogCard__title {
     font-size: 1.25rem;
   }
+  .blogs__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }

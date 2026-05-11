@@ -16,6 +16,8 @@ import {
   Mail,
   Book,
   Phone,
+  Settings,
+  Package,
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
@@ -32,7 +34,6 @@ const menuItems = [
     href: "/admin/nhan_vien",
     roles: ["super_admin"],
   },
-  { name: "Quản lý sản phẩm", icon: ShoppingBag, href: "/admin/san_pham" },
   { name: "Quản lý sự kiện", icon: Calendar, href: "/admin/event" },
   { name: "Quản lý khuyến mãi", icon: Sparkles, href: "/admin/khuyen_mai" },
   { name: "Quản lý hóa đơn", icon: Receipt, href: "/admin/hoa_don" },
@@ -41,6 +42,13 @@ const menuItems = [
   { name: "Quản lý Tư vấn", icon: Phone, href: "/admin/call" },
   { name: "Lịch làm việc", icon: Calendar, href: "/admin/lich_lam_viec" },
   { name: "Nhật Ký hoạt động", icon: Calendar, href: "/admin/nhat-ky" },
+  { name: "Quản lý kho hàng", icon: Package, href: "/admin/kho_hang" },
+  // {
+  //   name: "Thiết lập chung",
+  //   icon: Settings,
+  //   href: "/admin/thiet_lap",
+  //   roles: ["super_admin", "admin"],
+  // },
 ];
 
 type SidebarAdminProps = {
@@ -70,7 +78,7 @@ export default function SidebarAdmin({ isOpen }: SidebarAdminProps) {
       const res = await fetch(`${API_URL}/auth/profile?id=${userId}`, {
         cache: "no-store",
         headers: {
-          Authorization: `Bearer ${token}`, // THÊM TOKEN VÀO ĐÂY
+          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
       });
@@ -116,20 +124,19 @@ export default function SidebarAdmin({ isOpen }: SidebarAdminProps) {
 
   const filteredMenuItems = menuItems.filter((item) => {
     if (!item.roles) return true;
-
     return item.roles.includes(adminProfile.RAW_ROLE);
   });
+
   return (
     <aside
-      className={`sticky top-0 h-screen shrink-0 overflow-hidden border-r border-[#E9EEF5] bg-[#F7F9FC] text-[#1F2937] transition-all duration-300 ${
-        isOpen ? "w-[290px] min-w-[290px]" : "w-0 min-w-0 border-r-0"
-      }`}
+      className={`sticky top-0 h-screen shrink-0 overflow-hidden border-r border-[#E9EEF5] bg-[#F7F9FC] text-[#1F2937] transition-all duration-300 ${isOpen ? "w-[290px] min-w-[290px]" : "w-[80px] min-w-[80px]"
+        }`}
     >
       <div className="flex h-full flex-col">
         {/* LOGO */}
-        <div className="px-6 pt-7 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-[#E6ECF3]">
+        <div className={`pt-7 pb-5 ${isOpen ? "px-6" : "px-0 flex justify-center"}`}>
+          <div className={`flex items-center ${isOpen ? "gap-3" : "justify-center"}`}>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-[#E6ECF3] shrink-0">
               <svg
                 width="28"
                 height="28"
@@ -147,68 +154,79 @@ export default function SidebarAdmin({ isOpen }: SidebarAdminProps) {
                 />
               </svg>
             </div>
-            <h1 className="text-[30px] font-extrabold leading-none tracking-tight text-[#1790FF]">
-              SpaNew
-            </h1>
+            {isOpen && (
+              <h1 className="text-[30px] font-extrabold leading-none tracking-tight text-[#1790FF]">
+                SpaNew
+              </h1>
+            )}
           </div>
         </div>
 
-        {/* INFO ADMIN SYNCED */}
-        <div className="mx-4 mb-3 rounded-3xl bg-white px-4 py-4 shadow-sm ring-1 ring-[#E8EDF3]">
-          <div className="flex items-center gap-3">
-            <div className="relative h-14 w-14 overflow-hidden rounded-full ring-2 ring-white shadow">
-              <Image
-                src={getAvatarUrl(adminProfile.HINH_ANH)}
-                alt={adminProfile.HO_TEN}
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm italic text-[#7B8794]">
-                {adminProfile.VAI_TRO}
-              </p>
-              <h2 className="truncate text-[18px] font-bold text-[#111827]">
-                {adminProfile.HO_TEN}
-              </h2>
+        {/* INFO ADMIN SYNCED — Chỉ hiện khi sidebar mở rộng */}
+        {isOpen && (
+          <div className="mx-4 mb-3 rounded-3xl bg-white px-4 py-4 shadow-sm ring-1 ring-[#E8EDF3]">
+            <div className="flex items-center gap-3">
+              <div className="relative h-14 w-14 overflow-hidden rounded-full ring-2 ring-white shadow">
+                <Image
+                  src={getAvatarUrl(adminProfile.HINH_ANH)}
+                  alt={adminProfile.HO_TEN}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm italic text-[#7B8794]">
+                  {adminProfile.VAI_TRO}
+                </p>
+                <h2 className="truncate text-[18px] font-bold text-[#111827]">
+                  {adminProfile.HO_TEN}
+                </h2>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* MENU */}
-        <nav className="flex-1 overflow-y-auto px-4 pb-6 pt-2">
-          <div className="space-y-2">
+        <nav className={`flex-1 overflow-y-auto pb-6 pt-2 ${isOpen ? "px-4" : "px-2"}`}>
+          <div className={`${isOpen ? "space-y-2" : "space-y-1 flex flex-col items-center"}`}>
             {filteredMenuItems.map((item) => {
               const Icon = item.icon;
               const isDashboard = item.href === "/admin";
               const isActive = isDashboard
                 ? pathname === "/admin"
                 : pathname === item.href ||
-                  pathname.startsWith(item.href + "/");
+                pathname.startsWith(item.href + "/");
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-medium transition-all duration-200 ${
-                    isActive
+                  title={!isOpen ? item.name : undefined}
+                  className={`group flex items-center rounded-2xl transition-all duration-200 ${isOpen
+                    ? `gap-3 px-4 py-3 text-[15px] font-medium ${isActive
                       ? "bg-[#EEF6FF] text-[#1790FF] shadow-sm ring-1 ring-[#D8EAFE]"
                       : "text-[#1F2937] hover:bg-white hover:shadow-sm hover:ring-1 hover:ring-[#E8EDF3]"
-                  }`}
+                    }`
+                    : `justify-center p-3 ${isActive
+                      ? "bg-[#EEF6FF] text-[#1790FF] shadow-sm ring-1 ring-[#D8EAFE]"
+                      : "text-[#1F2937] hover:bg-white hover:shadow-sm hover:ring-1 hover:ring-[#E8EDF3]"
+                    }`
+                    }`}
                 >
                   <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl transition-all ${
-                      isActive
-                        ? "bg-[#1790FF] text-white"
-                        : "bg-[#F3F6FA] text-[#111827] group-hover:bg-[#EAF3FF] group-hover:text-[#1790FF]"
-                    }`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl transition-all shrink-0 ${isActive
+                      ? "bg-[#1790FF] text-white"
+                      : "bg-[#F3F6FA] text-[#111827] group-hover:bg-[#EAF3FF] group-hover:text-[#1790FF]"
+                      }`}
                   >
                     <Icon size={19} strokeWidth={2.1} />
                   </span>
-                  <span className="leading-snug whitespace-nowrap">
-                    {item.name}
-                  </span>
+                  {isOpen && (
+                    <span className="leading-snug whitespace-nowrap">
+                      {item.name}
+                    </span>
+                  )}
                 </Link>
               );
             })}

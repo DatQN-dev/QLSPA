@@ -10,7 +10,7 @@ import {
 import * as Joi from 'joi';
 
 import { HoaDon } from './hoa_don.model';
-import { SanPham } from './san_pham.model';
+import { KhoHangHoa } from './kho_hang_hoa.model';
 import { TimestampsModel } from './timestamps.model';
 
 @Table({
@@ -18,12 +18,6 @@ import { TimestampsModel } from './timestamps.model';
   timestamps: true,
   createdAt: 'CREATED_AT',
   updatedAt: 'UPDATED_AT',
-  // indexes: [
-  //   {
-  //     unique: true,
-  //     fields: ['HOA_DON_ID', 'SAN_PHAM_ID'],
-  //   },
-  // ],
 })
 export class HoaDonSanPham extends TimestampsModel {
   @PrimaryKey
@@ -40,12 +34,12 @@ export class HoaDonSanPham extends TimestampsModel {
   })
   declare HOA_DON_ID: number;
 
-  @ForeignKey(() => SanPham)
+  @ForeignKey(() => KhoHangHoa)
   @Column({
     type: DataType.INTEGER,
     allowNull: false,
   })
-  declare SAN_PHAM_ID: number;
+  declare HANG_HOA_ID: number;
 
   @Column({
     type: DataType.INTEGER,
@@ -71,12 +65,12 @@ export class HoaDonSanPham extends TimestampsModel {
   @BelongsTo(() => HoaDon)
   declare HOA_DON: HoaDon;
 
-  @BelongsTo(() => SanPham)
-  declare SAN_PHAM: SanPham;
+  @BelongsTo(() => KhoHangHoa)
+  declare HANG_HOA: KhoHangHoa;
 
   public static SCHEMA = {
     HOA_DON_ID: Joi.number().integer(),
-    SAN_PHAM_ID: Joi.number().integer().required(),
+    HANG_HOA_ID: Joi.number().integer().required(),
     SO_LUONG: Joi.number().integer().min(1).required(),
     DON_GIA: Joi.number().min(0),
     THANH_TIEN: Joi.number().min(0),

@@ -31,7 +31,7 @@ const fallbackEvents: SuKien[] = [
       "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?q=80&w=1200&auto=format&fit=crop",
     THOI_GIAN_BAT_DAU: "2026-04-15T18:00:00",
     THOI_GIAN_KET_THUC: "2026-04-15T21:00:00",
-    DIA_DIEM: "SpaASP Flagship, Đà Nẵng",
+    DIA_DIEM: "SpaNew Flagship, Đà Nẵng",
   },
   {
     ID: 2,
@@ -43,7 +43,7 @@ const fallbackEvents: SuKien[] = [
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?q=80&w=1200&auto=format&fit=crop",
     THOI_GIAN_BAT_DAU: "2026-05-10T09:00:00",
     THOI_GIAN_KET_THUC: "2026-05-10T12:00:00",
-    DIA_DIEM: "SpaASP Wellness Center",
+    DIA_DIEM: "SpaNew Wellness Center",
   },
   {
     ID: 3,
@@ -55,7 +55,7 @@ const fallbackEvents: SuKien[] = [
       "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?q=80&w=1200&auto=format&fit=crop",
     THOI_GIAN_BAT_DAU: "2024-06-20T14:00:00",
     THOI_GIAN_KET_THUC: "2024-06-20T17:00:00",
-    DIA_DIEM: "SpaASP Garden Lounge",
+    DIA_DIEM: "SpaNew Garden Lounge",
   },
 ];
 
@@ -120,7 +120,11 @@ const containerVariants = {
 };
 const cardVariants = {
   hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut" as const },
+  },
 };
 
 export default function SuKienPage() {
@@ -181,8 +185,8 @@ export default function SuKienPage() {
     if (activeFilter === "upcoming")
       return "Đừng bỏ lỡ những sự kiện đặc biệt sắp tới để tận hưởng các ưu đãi và liệu trình mới nhất.";
     if (activeFilter === "past")
-      return "Nhìn lại những khoảnh khắc đẹp và các sự kiện nổi bật mà SpaASP đã tổ chức.";
-    return "Khám phá các sự kiện, workshop làm đẹp và chương trình ưu đãi đặc biệt tại SpaASP.";
+      return "Nhìn lại những khoảnh khắc đẹp và các sự kiện nổi bật mà SpaNew đã tổ chức.";
+    return "Khám phá các sự kiện, workshop làm đẹp và chương trình ưu đãi đặc biệt tại SpaNew.";
   }, [activeFilter]);
 
   return (
@@ -340,7 +344,7 @@ export default function SuKienPage() {
                           </div>
                           <div className="meta-item">
                             <span className="icon">📍</span>
-                            <span>{event.DIA_DIEM || "SpaASP Center"}</span>
+                            <span>{event.DIA_DIEM || "SpaNew Center"}</span>
                           </div>
                         </div>
 

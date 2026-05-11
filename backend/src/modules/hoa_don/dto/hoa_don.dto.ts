@@ -1,5 +1,5 @@
-export interface HoaDonSanPhamItemDto {
-  SAN_PHAM_ID: number;
+export interface HoaDonHangHoaItemDto {
+  HANG_HOA_ID: number;
   SO_LUONG: number;
 }
 
@@ -17,7 +17,7 @@ export interface CreateHoaDonDto {
   TRANG_THAI_THANH_TOAN?: string | null;
   NGAY_THANH_TOAN?: Date | string | null;
   GHI_CHU?: string | null;
-  DANH_SACH_SAN_PHAM: HoaDonSanPhamItemDto[];
+  DANH_SACH_SAN_PHAM: HoaDonHangHoaItemDto[];
 }
 
 export interface UpdateHoaDonDto {
@@ -32,5 +32,5 @@ export interface UpdateHoaDonDto {
   TRANG_THAI_THANH_TOAN?: string | null;
   NGAY_THANH_TOAN?: Date | string | null;
   GHI_CHU?: string | null;
-  DANH_SACH_SAN_PHAM: HoaDonSanPhamItemDto[];
+  DANH_SACH_SAN_PHAM: HoaDonHangHoaItemDto[];
 }

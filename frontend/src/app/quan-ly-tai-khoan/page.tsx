@@ -52,7 +52,6 @@ export default function QuanLyTaiKhoan() {
     setPreviewImage(userData?.hinhAnh || userData?.HINH_ANH || null);
 
     // 3. Gọi API lấy lịch sử đặt hẹn của user này
-    // Thử ưu tiên lấy KHACH_HANG_ID nếu trong object user có lưu biến này
     fetchLichSuDatHen(
       userData.KHACH_HANG_ID ||
         userData.KHACH_HANG?.ID ||
@@ -66,13 +65,11 @@ export default function QuanLyTaiKhoan() {
     if (!khachHangId) return;
     setIsLoadingLichSu(true);
     try {
-      // Đã sửa đường link thêm /paginate để gọi đúng API ở backend
       const res = await fetch(
         `${API_URL}/lich-hen/paginate?khachHangId=${khachHangId}&limit=50`,
       );
       if (res.ok) {
         const json = await res.json();
-        // Lấy mảng data tùy theo format trả về của NestJS
         const data = json.data?.data || json.data || json || [];
         setLichSu(data);
       }
@@ -98,15 +95,23 @@ export default function QuanLyTaiKhoan() {
   };
 
   // Xử lý cập nhật thông tin cá nhân
+  // Xử lý cập nhật thông tin cá nhân
   const handleUpdateProfile = async () => {
     const userId = user?.ID || user?.id;
     if (!userId) return;
+
+    // --- SỬA ĐÚNG CHỖ NÀY ---
+    // Vì trang Login lưu token ra một key riêng tên là "token", ta gọi nó lên:
+    const token = localStorage.getItem("token") || "";
 
     try {
       setIsUpdating(true);
       const res = await fetch(`${API_URL}/auth/update-profile`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`, // Gắn token chuẩn vào đây
+        },
         body: JSON.stringify({
           id: userId,
           hoTen: hoTen,
@@ -123,7 +128,7 @@ export default function QuanLyTaiKhoan() {
         return;
       }
 
-      // Cập nhật lại localStorage và State
+      // Cập nhật lại localStorage và State (Chỉ cập nhật user, token giữ nguyên bên ngoài)
       const updatedUser = data.data?.user || data.user || data;
       localStorage.setItem("user", JSON.stringify(updatedUser));
       setUser(updatedUser);
@@ -166,7 +171,6 @@ export default function QuanLyTaiKhoan() {
     }
   };
 
-  // Format ngày dd/mm/yyyy
   const formatDate = (dateString?: string) => {
     if (!dateString) return "--/--/----";
     const d = new Date(dateString);

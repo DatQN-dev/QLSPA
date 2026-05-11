@@ -1,38 +1,57 @@
+using SpaChatbotApi.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. THÊM CORS: Cho phép frontend Next.js (chạy ở port 3001) gọi được API này
+// ===================================================================
+// 1. ĐĂNG KÝ DỊCH VỤ (Dependency Injection Container)
+// ===================================================================
+
+// CORS: Cho phép frontend Next.js (port 3001) gọi API
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowNextJs", policy =>
     {
-        policy.WithOrigins("http://localhost:3001") // Port web Next.js của bạn
+        policy.WithOrigins("http://localhost:3001")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
 });
 
-// 2. THÊM CONTROLLERS: Để ứng dụng nhận diện được ChatbotController bạn vừa tạo
+// Bộ nhớ Cache dùng cho Session và RAG Knowledge
+builder.Services.AddMemoryCache();
+
+// HttpClient Factory: Quản lý kết nối HTTP hiệu quả (thay vì new HttpClient() thủ công)
+builder.Services.AddHttpClient<GroqApiService>();
+builder.Services.AddHttpClient<SpaKnowledgeService>();
+builder.Services.AddHttpClient<AppointmentLookupService>();
+
+// Đăng ký các Service nghiệp vụ (Singleton cho stateless, Scoped cho stateful)
+builder.Services.AddSingleton<IntentClassifierService>();
+builder.Services.AddScoped<SessionService>();
+
+// Controllers
 builder.Services.AddControllers();
 
-// Giữ lại OpenAPI (Swagger) mặc định để hỗ trợ test API nếu cần
+// Swagger/OpenAPI (dev mode)
 builder.Services.AddOpenApi();
+
+// ===================================================================
+// 2. XÂY DỰNG ỨNG DỤNG
+// ===================================================================
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-// app.UseHttpsRedirection();
-
-// 3. KÍCH HOẠT CORS: Bắt buộc phải đặt ở đây (trước Authorization và MapControllers)
+// Kích hoạt CORS (phải đặt trước Authorization và MapControllers)
 app.UseCors("AllowNextJs");
 
 app.UseAuthorization();
 
-// 4. ĐỊNH TUYẾN: Trỏ các request về đúng Controller xử lý
+// Định tuyến request về đúng Controller
 app.MapControllers();
 
 app.Run();

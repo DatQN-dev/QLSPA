@@ -4,7 +4,10 @@ import { NhanVien } from "./nhanVien";
 
 export enum AppointmentStatus {
   PENDING = "PENDING",
+  DEPOSITED = "DEPOSITED",
   CONFIRMED = "CONFIRMED",
+  COMPLETED = "COMPLETED",
+  CANCELLED = "CANCELLED",
 }
 
 export interface LichHen {

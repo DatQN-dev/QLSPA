@@ -10,6 +10,7 @@ import { DichVu } from 'src/models/dich_vu.model';
 import { KhachHang } from 'src/models/khach_hang.model';
 import { LichHen, AppointmentStatus } from 'src/models/lich_hen.model';
 import { NhanVien } from 'src/models/nhan_vien.model';
+import { KhoHangHoaService } from '../kho_vat_tu/kho_vat_tu.service';
 
 type PaginateFilters = {
   search?: string;
@@ -55,6 +56,9 @@ export class LichHenService {
 
     @InjectModel(NhanVien)
     private readonly nhanVienModel: typeof NhanVien,
+
+    // Inject KhoHangHoaService để trừ kho tự động khi lịch hẹn hoàn thành
+    private readonly khoHangHoaService: KhoHangHoaService,
   ) {}
 
   async paginate(filters: PaginateFilters, paging: PagingParams) {
@@ -165,6 +169,27 @@ export class LichHenService {
     await this.validateRelations(data);
     this.validateTimeRange(data.GIO_BAT_DAU, data.GIO_KET_THUC);
 
+    // VÁ LỖI TRÙNG LỊCH: Kiểm tra xem nhân viên đã có lịch trong khung giờ đó chưa
+    if (data.NHAN_VIEN_ID) {
+      const overlapping = await this.lichHenModel.findOne({
+        where: {
+          NHAN_VIEN_ID: data.NHAN_VIEN_ID,
+          NGAY_HEN: data.NGAY_HEN,
+          TRANG_THAI: { [Op.notIn]: ['CANCELLED', 'COMPLETED'] }, // Bỏ qua lịch đã huỷ/hoàn thành
+          [Op.and]: [
+            { GIO_BAT_DAU: { [Op.lt]: data.GIO_KET_THUC } },
+            { GIO_KET_THUC: { [Op.gt]: data.GIO_BAT_DAU } },
+          ],
+        },
+      });
+
+      if (overlapping) {
+        throw new BadRequestException(
+          'Nhân viên này đã có lịch hẹn trong khung giờ bạn chọn!',
+        );
+      }
+    }
+
     const maLichHen = data.MA_LICH_HEN?.trim() || this.generateMaLichHen();
 
     const existedCode = await this.lichHenModel.findOne({
@@ -200,6 +225,51 @@ export class LichHenService {
       const start = data.GIO_BAT_DAU || appointment.getDataValue('GIO_BAT_DAU');
       const end = data.GIO_KET_THUC || appointment.getDataValue('GIO_KET_THUC');
       this.validateTimeRange(start, end);
+    }
+
+    // KIỂM TRA TRÙNG LỊCH KHI UPDATE (bỏ qua chính lịch hẹn đang edit)
+    const nhanVienId = data.NHAN_VIEN_ID !== undefined ? data.NHAN_VIEN_ID : appointment.NHAN_VIEN_ID;
+    const ngayHen = data.NGAY_HEN || appointment.getDataValue('NGAY_HEN');
+    const gioBatDau = data.GIO_BAT_DAU || appointment.getDataValue('GIO_BAT_DAU');
+    const gioKetThuc = data.GIO_KET_THUC || appointment.getDataValue('GIO_KET_THUC');
+
+    if (nhanVienId) {
+      const overlapping = await this.lichHenModel.findOne({
+        where: {
+          ID: { [Op.ne]: id }, // Bỏ qua chính lịch hẹn đang edit
+          NHAN_VIEN_ID: nhanVienId,
+          NGAY_HEN: ngayHen,
+          TRANG_THAI: { [Op.notIn]: ['CANCELLED', 'COMPLETED'] },
+          [Op.and]: [
+            { GIO_BAT_DAU: { [Op.lt]: gioKetThuc } },
+            { GIO_KET_THUC: { [Op.gt]: gioBatDau } },
+          ],
+        },
+      });
+
+      if (overlapping) {
+        throw new BadRequestException(
+          'Nhân viên này đã có lịch hẹn trong khung giờ bạn chọn!',
+        );
+      }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // ⭐ TRỪ KHO TỰ ĐỘNG khi trạng thái chuyển sang COMPLETED
+    // ══════════════════════════════════════════════════════════════
+    // Điều kiện: Trạng thái MỚI là COMPLETED VÀ trạng thái CŨ CHƯA phải COMPLETED
+    // → Tránh trừ kho 2 lần nếu admin update lại các field khác của lịch hẹn đã COMPLETED
+    if (
+      data.TRANG_THAI === AppointmentStatus.COMPLETED &&
+      appointment.TRANG_THAI !== AppointmentStatus.COMPLETED
+    ) {
+      // Gọi service trừ kho: tìm mapping dịch vụ → trừ vật tư → ghi log
+      // Nếu kho không đủ → throw BadRequestException → appointment KHÔNG được update
+      await this.khoHangHoaService.xuatKhoTheoDichVu(
+        appointment.DICH_VU_ID,
+        appointment.ID,
+        'Hệ thống (auto)', // Ghi nhận là xuất tự động
+      );
     }
 
     await appointment.update(data);
@@ -301,5 +371,52 @@ export class LichHenService {
     const dichVu = await this.dichVuModel.findByPk(data.DICH_VU_ID);
     if (!dichVu)
       throw new NotFoundException('Dịch vụ này không tồn tại hoặc đã bị xóa');
+  }
+
+  /**
+   * Trả về danh sách nhân viên khả dụng (không bị trùng lịch) trong khung giờ chỉ định
+   */
+  async getAvailableStaff(
+    ngayHen: string,
+    gioBatDau: string,
+    gioKetThuc: string,
+    excludeLichHenId?: number,
+  ) {
+    // Tìm tất cả lịch hẹn bị trùng trong khung giờ này
+    const whereClause: Record<string | symbol, unknown> = {
+      NGAY_HEN: ngayHen,
+      NHAN_VIEN_ID: { [Op.ne]: null },
+      TRANG_THAI: { [Op.notIn]: ['CANCELLED', 'COMPLETED'] },
+      [Op.and]: [
+        { GIO_BAT_DAU: { [Op.lt]: gioKetThuc } },
+        { GIO_KET_THUC: { [Op.gt]: gioBatDau } },
+      ],
+    };
+
+    // Nếu đang edit 1 lịch hẹn, loại trừ nó
+    if (excludeLichHenId) {
+      whereClause.ID = { [Op.ne]: excludeLichHenId };
+    }
+
+    const overlappingAppointments = await this.lichHenModel.findAll({
+      where: whereClause,
+      attributes: ['NHAN_VIEN_ID'],
+    });
+
+    const busyStaffIds = overlappingAppointments.map(
+      (a: any) => a.NHAN_VIEN_ID,
+    );
+
+    // Lấy tất cả nhân viên đang hoạt động
+    const allStaff = await this.nhanVienModel.findAll({
+      where: { DANG_HOAT_DONG: true },
+      order: [['HO_TEN', 'ASC']],
+    });
+
+    return allStaff.map((nv: any) => ({
+      ID: nv.ID,
+      HO_TEN: nv.HO_TEN,
+      DANG_BAN: busyStaffIds.includes(nv.ID),
+    }));
   }
 }

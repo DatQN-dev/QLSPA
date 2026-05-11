@@ -183,6 +183,11 @@ export default function PageLichHen() {
   const [deleteTarget, setDeleteTarget] = React.useState<LichHen | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
 
+  // State lưu danh sách nhân viên khả dụng từ API chống trùng lịch
+  const [availableStaff, setAvailableStaff] = React.useState<
+    { ID: number; HO_TEN: string; DANG_BAN: boolean }[] | null
+  >(null);
+
   const dichVuDaLoc = React.useMemo(() => {
     if (!form.LOAI_DICH_VU_ID) return [];
 
@@ -272,6 +277,40 @@ export default function PageLichHen() {
     const timer = setTimeout(() => setSuccess(null), 3000);
     return () => clearTimeout(timer);
   }, [success]);
+
+  // Fetch danh sách nhân viên khả dụng khi thay đổi ngày/giờ trong form
+  React.useEffect(() => {
+    const fetchAvailableStaff = async () => {
+      if (!form.NGAY_HEN || !form.GIO_BAT_DAU || !form.GIO_KET_THUC) {
+        setAvailableStaff(null);
+        return;
+      }
+      try {
+        const API_URL =
+          process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+        const params = new URLSearchParams({
+          ngayHen: form.NGAY_HEN,
+          gioBatDau: form.GIO_BAT_DAU,
+          gioKetThuc: form.GIO_KET_THUC,
+        });
+        if (mode === "edit" && form.ID) {
+          params.set("lichHenId", String(form.ID));
+        }
+        const res = await fetch(
+          `${API_URL}/lich-hen/nhan-vien-kha-dung?${params.toString()}`,
+        );
+        if (res.ok) {
+          const data = await res.json();
+          setAvailableStaff(Array.isArray(data) ? data : []);
+        }
+      } catch (e) {
+        console.error("Lỗi lấy nhân viên khả dụng:", e);
+      }
+    };
+    if (isModalOpen) {
+      fetchAvailableStaff();
+    }
+  }, [form.NGAY_HEN, form.GIO_BAT_DAU, form.GIO_KET_THUC, form.ID, mode, isModalOpen]);
 
   function onSearch() {
     setPage(1);
@@ -812,11 +851,27 @@ export default function PageLichHen() {
                     }
                   >
                     <option value="">-- Chọn nhân viên --</option>
-                    {dsNhanVien.map((item) => (
-                      <option key={item.ID} value={String(item.ID)}>
-                        {item.HO_TEN ?? "Chưa cập nhật"}
-                      </option>
-                    ))}
+                    {availableStaff
+                      ? availableStaff.map((item) => (
+                          <option
+                            key={item.ID}
+                            value={String(item.ID)}
+                            disabled={item.DANG_BAN}
+                            style={
+                              item.DANG_BAN
+                                ? { color: "#9ca3af" }
+                                : undefined
+                            }
+                          >
+                            {item.HO_TEN ?? "Chưa cập nhật"}
+                            {item.DANG_BAN ? " (Đã có lịch)" : ""}
+                          </option>
+                        ))
+                      : dsNhanVien.map((item) => (
+                          <option key={item.ID} value={String(item.ID)}>
+                            {item.HO_TEN ?? "Chưa cập nhật"}
+                          </option>
+                        ))}
                   </select>
                 </label>
 

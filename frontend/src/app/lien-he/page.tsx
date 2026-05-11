@@ -135,10 +135,10 @@ export default function LienHePage() {
         <section className="spa-contact-section">
           <div className="spa-container">
             <div className="spa-section-head">
-              <span className="spa-section-label">Kết Nối Cùng SpaASP</span>
+              <span className="spa-section-label">Kết Nối Cùng SpaNew</span>
               <h2>Chúng Tôi Luôn Sẵn Sàng Hỗ Trợ Bạn</h2>
               <p>
-                Hãy gửi thắc mắc, yêu cầu tư vấn hoặc góp ý cho SpaASP. Giao
+                Hãy gửi thắc mắc, yêu cầu tư vấn hoặc góp ý cho SpaNew. Giao
                 diện được thiết kế đồng bộ với trang dịch vụ để tạo cảm giác
                 hiện đại, mềm mại và chuyên nghiệp hơn.
               </p>
@@ -248,7 +248,7 @@ export default function LienHePage() {
 
               <div className="spa-contact-mapWrap">
                 <iframe
-                  title="SpaASP Map"
+                  title="SpaNew Map"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d122841.45831525287!2d108.40698246479709!3d15.567086088820697!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3169ce8382d64093%3A0xc3fa3097f48b0a!2zVGFtIEvhu7MsIFF14bqjbmcgTmFtLCBWaeG7h3QgTmFt!5e0!3m2!1svi!2s!4v1700000000000!5m2!1svi!2s"
                   width="100%"
                   height="100%"

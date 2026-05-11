@@ -98,3 +98,25 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 480px) {
+  .topbar {
+    height: 44px;
+  }
+
+  .topbar__left {
+    gap: 8px;
+  }
+
+  .topbar__item {
+    font-size: 11px;
+    padding: 0 8px;
+    height: 30px;
+    gap: 5px;
+  }
+
+  /* Ẩn "Find A Location" trên màn hình rất nhỏ */
+  .topbar__item:first-child {
+    display: none;
+  }
+}

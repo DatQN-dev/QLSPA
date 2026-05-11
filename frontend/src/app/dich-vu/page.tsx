@@ -194,6 +194,7 @@ export default function DichVuPage() {
   const [categories, setCategories] = useState<LoaiDichVu[]>([]);
   const [services, setServices] = useState<DichVu[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // ... (Giữ nguyên useEffect fetchData như cũ của bạn)
   useEffect(() => {
@@ -243,11 +244,17 @@ export default function DichVuPage() {
   }, []);
 
   const filteredServices = useMemo(() => {
+    if (searchQuery.trim()) {
+      const lowerQuery = searchQuery.toLowerCase();
+      return services.filter((item) =>
+        item.TEN_DICH_VU.toLowerCase().includes(lowerQuery),
+      );
+    }
     if (!activeCategoryId) return services;
     return services.filter(
       (item) => Number(item.LOAI_DICH_VU_ID) === Number(activeCategoryId),
     );
-  }, [services, activeCategoryId]);
+  }, [services, activeCategoryId, searchQuery]);
 
   const activeCategory = useMemo(
     () => categories.find((item) => item.ID === activeCategoryId) || null,
@@ -325,6 +332,59 @@ export default function DichVuPage() {
                   })
                 )}
               </div>
+            </div>
+
+            {/* Thanh tìm kiếm dịch vụ */}
+            <div style={{
+              maxWidth: "500px",
+              margin: "0 auto 40px",
+              position: "relative",
+            }}>
+              <input
+                type="text"
+                placeholder="Tìm kiếm dịch vụ theo tên..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "14px 20px 14px 48px",
+                  borderRadius: "999px",
+                  border: "2px solid #eee",
+                  fontSize: "15px",
+                  outline: "none",
+                  transition: "all 0.3s ease",
+                  boxShadow: "0 4px 15px rgba(0,0,0,0.05)",
+                  fontFamily: "inherit",
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "#ff4f9a";
+                  e.currentTarget.style.boxShadow = "0 4px 20px rgba(255, 79, 154, 0.15)";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "#eee";
+                  e.currentTarget.style.boxShadow = "0 4px 15px rgba(0,0,0,0.05)";
+                }}
+              />
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#999"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{
+                  position: "absolute",
+                  left: "18px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  pointerEvents: "none",
+                }}
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </div>
 
             {/* Lời tựa cho danh mục đang chọn */}

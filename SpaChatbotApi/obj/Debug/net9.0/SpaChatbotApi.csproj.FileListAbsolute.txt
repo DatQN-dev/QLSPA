@@ -31,3 +31,4 @@ C:\Users\nguye\Desktop\KLTN_Thuctap\SpaChatbotApi\obj\Debug\net9.0\refint\SpaCha
 C:\Users\nguye\Desktop\KLTN_Thuctap\SpaChatbotApi\obj\Debug\net9.0\SpaChatbotApi.pdb
 C:\Users\nguye\Desktop\KLTN_Thuctap\SpaChatbotApi\obj\Debug\net9.0\SpaChatbotApi.genruntimeconfig.cache
 C:\Users\nguye\Desktop\KLTN_Thuctap\SpaChatbotApi\obj\Debug\net9.0\ref\SpaChatbotApi.dll
+C:\Users\nguye\Desktop\KLTN_Thuctap\SpaChatbotApi\obj\Debug\net9.0\SpaChatbotApi.sourcelink.json

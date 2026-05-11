@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { Op, WhereOptions, col, fn, where } from 'sequelize';
+import { Op, WhereOptions, col, fn, literal, where } from 'sequelize';
 
 import { DashboardQueryDto } from './dto/dashboard-query.dto';
 import {
@@ -13,7 +13,7 @@ import {
 
 import { HoaDon } from 'src/models/hoa_don.model';
 import { AppointmentStatus, LichHen } from 'src/models/lich_hen.model';
-import { SanPham } from 'src/models/san_pham.model';
+import { KhoHangHoa } from 'src/models/kho_hang_hoa.model';
 
 @Injectable()
 export class DashboardService {
@@ -24,18 +24,12 @@ export class DashboardService {
     @InjectModel(LichHen)
     private readonly lichHenModel: typeof LichHen,
 
-    @InjectModel(SanPham)
-    private readonly sanPhamModel: typeof SanPham,
+    @InjectModel(KhoHangHoa)
+    private readonly hangHoaModel: typeof KhoHangHoa,
   ) {}
 
   /**
-   * Nếu bạn muốn tính doanh thu theo ngày thanh toán thật,
-   * đổi CREATED_AT -> NGAY_THANH_TOAN
-   */
-  private readonly REVENUE_DATE_FIELD = 'CREATED_AT';
-
-  /**
-   * Sửa lại cho đúng dữ liệu thật trong DB của bạn nếu cần
+   * Trạng thái đã thanh toán
    */
   private readonly COMPLETED_PAYMENT_STATUSES = [
     'DA_THANH_TOAN',
@@ -44,7 +38,11 @@ export class DashboardService {
     'SUCCESS',
   ];
 
+  /**
+   * Trạng thái chưa thanh toán
+   */
   private readonly PENDING_PAYMENT_STATUSES = [
+    'CHUA_THANH_TOAN',
     'CHO_THANH_TOAN',
     'PENDING',
     'UNPAID',
@@ -61,20 +59,17 @@ export class DashboardService {
   async getOverview(
     query: DashboardQueryDto,
   ): Promise<DashboardOverviewResponse> {
-    const baseDate = this.parseBaseDate(query.date);
+    // Ngày được chọn trên dashboard (string yyyy-mm-dd)
+    const selectedDateStr = this.normalizeDate(query.date);
 
-    const selectedDayStart = this.startOfDay(baseDate);
-    const selectedDayEnd = this.endOfDay(baseDate);
+    // Ngày hôm nay
+    const todayStr = this.getTodayString();
 
-    const now = new Date();
-    const todayStart = this.startOfDay(now);
-    const todayEnd = this.endOfDay(now);
+    // Tuần này (thứ 2 -> CN)
+    const { weekStartStr, weekEndStr } = this.getCurrentWeekRange();
 
-    const weekStart = this.startOfWeek(now);
-    const weekEnd = this.endOfWeek(now);
-
-    const monthStart = this.startOfMonth(now);
-    const monthEnd = this.endOfMonth(now);
+    // Tháng này
+    const { monthStartStr, monthEndStr } = this.getCurrentMonthRange();
 
     const lowStockThreshold = query.lowStockThreshold ?? 10;
     const lowStockLimit = query.lowStockLimit ?? 10;
@@ -89,18 +84,18 @@ export class DashboardService {
       lichHenTrongNgay,
       sanPhamSapHetHang,
     ] = await Promise.all([
-      this.getRevenueBlock(selectedDayStart, selectedDayEnd),
-      this.getRevenueBlock(todayStart, todayEnd),
-      this.getRevenueBlock(weekStart, weekEnd),
-      this.getRevenueBlock(monthStart, monthEnd),
-      this.getPaymentMethodSummary(todayStart, todayEnd, this.CASH_METHODS),
-      this.getPaymentMethodSummary(todayStart, todayEnd, this.TRANSFER_METHODS),
-      this.getAppointmentSummary(selectedDayStart, selectedDayEnd),
+      this.getRevenueBlock(selectedDateStr, selectedDateStr),
+      this.getRevenueBlock(todayStr, todayStr),
+      this.getRevenueBlock(weekStartStr, weekEndStr),
+      this.getRevenueBlock(monthStartStr, monthEndStr),
+      this.getPaymentMethodSummary(todayStr, todayStr, this.CASH_METHODS),
+      this.getPaymentMethodSummary(todayStr, todayStr, this.TRANSFER_METHODS),
+      this.getAppointmentSummary(selectedDateStr, selectedDateStr),
       this.getLowStockProducts(lowStockThreshold, lowStockLimit),
     ]);
 
     return {
-      selectedDate: this.toDateString(baseDate),
+      selectedDate: selectedDateStr,
       tongDoanhThuNgayDuocChon,
       doanhThuHomNay,
       doanhThuTuanNay,
@@ -114,33 +109,85 @@ export class DashboardService {
     };
   }
 
-  private async getRevenueBlock(from: Date, to: Date): Promise<RevenueBlock> {
-    const [tongDoanhThu, dangCho, daHoanThanh] = await Promise.all([
-      this.sumHoaDon(from, to),
-      this.sumHoaDon(from, to, [
-        this.matchValuesIgnoreCase(
-          'TRANG_THAI_THANH_TOAN',
-          this.PENDING_PAYMENT_STATUSES,
-        ),
-      ]),
-      this.sumHoaDon(from, to, [
-        this.matchValuesIgnoreCase(
-          'TRANG_THAI_THANH_TOAN',
-          this.COMPLETED_PAYMENT_STATUSES,
-        ),
-      ]),
+  // =============================================
+  // REVENUE BLOCK: Tổng, Đang chờ, Đã hoàn thành
+  // =============================================
+
+  private async getRevenueBlock(
+    fromDate: string,
+    toDate: string,
+  ): Promise<RevenueBlock> {
+    const [dangCho, daHoanThanh] = await Promise.all([
+      // Hóa đơn đang chờ -> Tìm theo CREATED_AT
+      this.sumRevenue(
+        fromDate,
+        toDate,
+        [
+          this.matchValuesIgnoreCase(
+            'TRANG_THAI_THANH_TOAN',
+            this.PENDING_PAYMENT_STATUSES,
+          ),
+        ],
+        'CREATED_AT',
+      ),
+      // Hóa đơn hoàn thành -> Tìm theo NGAY_THANH_TOAN
+      this.sumRevenue(
+        fromDate,
+        toDate,
+        [
+          this.matchValuesIgnoreCase(
+            'TRANG_THAI_THANH_TOAN',
+            this.COMPLETED_PAYMENT_STATUSES,
+          ),
+        ],
+        'NGAY_THANH_TOAN',
+      ),
     ]);
 
     return {
-      tongDoanhThu,
+      tongDoanhThu: daHoanThanh,
       dangCho,
       daHoanThanh,
     };
   }
+  private async sumRevenue(
+    fromDate: string,
+    toDate: string,
+    extraConditions: unknown[] = [],
+    dateColumn: string = 'NGAY_THANH_TOAN', // Nhận thêm tham số
+  ): Promise<number> {
+    const result = await this.hoaDonModel.findOne({
+      attributes: [
+        [
+          fn(
+            'COALESCE',
+            fn(
+              'SUM',
+              literal(
+                'CAST("TONG_TIEN" AS DECIMAL(18,2)) - COALESCE(CAST("GIAM_GIA" AS DECIMAL(18,2)), 0)',
+              ),
+            ),
+            0,
+          ),
+          'doanhThu',
+        ],
+      ],
+      // Truyền dateColumn xuống đây
+      where: this.buildHoaDonWhere(
+        fromDate,
+        toDate,
+        extraConditions,
+        dateColumn,
+      ),
+      raw: true,
+    });
+
+    return this.toNumber((result as any)?.doanhThu);
+  }
 
   private async getPaymentMethodSummary(
-    from: Date,
-    to: Date,
+    fromDate: string,
+    toDate: string,
     methods: string[],
   ): Promise<PaymentMethodSummary> {
     const conditions = [
@@ -151,27 +198,59 @@ export class DashboardService {
       this.matchValuesIgnoreCase('PHUONG_THUC_THANH_TOAN', methods),
     ];
 
-    const [tongTien, soLuot] = await Promise.all([
-      this.sumHoaDon(from, to, conditions),
-      this.countHoaDon(from, to, conditions),
-    ]);
+    const result = await this.hoaDonModel.findOne({
+      attributes: [
+        [
+          fn(
+            'COALESCE',
+            fn(
+              'SUM',
+              literal(
+                'CAST("TONG_TIEN" AS DECIMAL(18,2)) - CAST("GIAM_GIA" AS DECIMAL(18,2))',
+              ),
+            ),
+            0,
+          ),
+          'tongTien',
+        ],
+        [fn('COUNT', col('ID')), 'soLuot'],
+      ],
+      where: this.buildHoaDonWhere(fromDate, toDate, conditions),
+      raw: true,
+    });
 
     return {
-      tongTien,
-      soLuot,
+      tongTien: this.toNumber((result as any)?.tongTien),
+      soLuot: this.toNumber((result as any)?.soLuot),
     };
   }
 
+  // =============================================
+  // APPOINTMENT SUMMARY
+  // =============================================
+
   private async getAppointmentSummary(
-    from: Date,
-    to: Date,
+    fromDate: string,
+    toDate: string,
   ): Promise<AppointmentSummary> {
+    // Bao trọn ngày và ép múi giờ GMT+7
+    const startOfDay = new Date(`${fromDate}T00:00:00+07:00`).toISOString();
+    const endOfDay = new Date(`${toDate}T23:59:59.999+07:00`).toISOString();
+
+    const baseWhere = {
+      NGAY_HEN: {
+        [Op.between]: [startOfDay, endOfDay],
+      },
+    };
+
     const [tongSoLuot, pending, confirmed] = await Promise.all([
-      this.countLichHen(from, to),
-      this.countLichHen(from, to, [{ TRANG_THAI: AppointmentStatus.PENDING }]),
-      this.countLichHen(from, to, [
-        { TRANG_THAI: AppointmentStatus.CONFIRMED },
-      ]),
+      this.lichHenModel.count({ where: baseWhere }),
+      this.lichHenModel.count({
+        where: { ...baseWhere, TRANG_THAI: AppointmentStatus.PENDING },
+      }),
+      this.lichHenModel.count({
+        where: { ...baseWhere, TRANG_THAI: AppointmentStatus.CONFIRMED },
+      }),
     ]);
 
     return {
@@ -181,11 +260,15 @@ export class DashboardService {
     };
   }
 
+  // =============================================
+  // LOW STOCK PRODUCTS
+  // =============================================
+
   private async getLowStockProducts(
     threshold: number,
     limit: number,
   ): Promise<LowStockProduct[]> {
-    const items = await this.sanPhamModel.findAll({
+    const items = await this.hangHoaModel.findAll({
       where: {
         DANG_HOAT_DONG: true,
         SO_LUONG_TON: {
@@ -194,8 +277,8 @@ export class DashboardService {
       },
       attributes: [
         'ID',
-        'MA_SAN_PHAM',
-        'TEN_SAN_PHAM',
+        'MA_HANG',
+        'TEN_HANG',
         'HINH_ANH',
         'GIA_BAN',
         'SO_LUONG_TON',
@@ -212,8 +295,8 @@ export class DashboardService {
 
     return items.map((item) => ({
       id: item.ID,
-      maSanPham: item.MA_SAN_PHAM,
-      tenSanPham: item.TEN_SAN_PHAM,
+      maSanPham: item.MA_HANG,
+      tenSanPham: item.TEN_HANG,
       hinhAnh: item.HINH_ANH,
       giaBan: this.toNumber(item.GIA_BAN),
       soLuongTon: item.SO_LUONG_TON,
@@ -222,71 +305,36 @@ export class DashboardService {
     }));
   }
 
-  private async sumHoaDon(
-    from: Date,
-    to: Date,
-    extraConditions: unknown[] = [],
-  ): Promise<number> {
-    const total = await this.hoaDonModel.sum('THANH_TIEN', {
-      where: this.buildHoaDonWhere(from, to, extraConditions),
-    });
-
-    return this.toNumber(total);
-  }
-
-  private async countHoaDon(
-    from: Date,
-    to: Date,
-    extraConditions: unknown[] = [],
-  ): Promise<number> {
-    return this.hoaDonModel.count({
-      where: this.buildHoaDonWhere(from, to, extraConditions),
-    });
-  }
-
-  private async countLichHen(
-    from: Date,
-    to: Date,
-    extraConditions: unknown[] = [],
-  ): Promise<number> {
-    return this.lichHenModel.count({
-      where: this.buildLichHenWhere(from, to, extraConditions),
-    });
-  }
+  // =============================================
+  // WHERE builder cho HÓA ĐƠN
+  // CREATED_AT lưu local time (không timezone)
+  // → cast trực tiếp ::date để lấy ngày
+  // =============================================
 
   private buildHoaDonWhere(
-    from: Date,
-    to: Date,
+    fromDate: string,
+    toDate: string,
     extraConditions: unknown[] = [],
+    dateColumn: string = 'NGAY_THANH_TOAN', // Mặc định là NGAY_THANH_TOAN
   ): WhereOptions {
+    const startOfDay = new Date(`${fromDate}T00:00:00+07:00`).toISOString();
+    const endOfDay = new Date(`${toDate}T23:59:59.999+07:00`).toISOString();
+
+    const dateCondition = {
+      [dateColumn]: {
+        // Dùng biến dateColumn ở đây
+        [Op.between]: [startOfDay, endOfDay],
+      },
+    };
+
     return {
-      [Op.and]: [
-        {
-          [this.REVENUE_DATE_FIELD]: {
-            [Op.between]: [from, to],
-          },
-        },
-        ...extraConditions,
-      ],
+      [Op.and]: [dateCondition, ...extraConditions],
     } as WhereOptions;
   }
 
-  private buildLichHenWhere(
-    from: Date,
-    to: Date,
-    extraConditions: unknown[] = [],
-  ): WhereOptions {
-    return {
-      [Op.and]: [
-        {
-          NGAY_HEN: {
-            [Op.between]: [from, to],
-          },
-        },
-        ...extraConditions,
-      ],
-    } as WhereOptions;
-  }
+  // =============================================
+  // HELPERS
+  // =============================================
 
   private matchValuesIgnoreCase(fieldName: string, values: string[]) {
     return where(fn('UPPER', col(fieldName)), {
@@ -294,62 +342,61 @@ export class DashboardService {
     });
   }
 
-  private parseBaseDate(date?: string): Date {
-    if (!date) {
-      return new Date();
-    }
+  /**
+   * Chuẩn hóa ngày từ query param, trả về string yyyy-mm-dd
+   */
+  private normalizeDate(date?: string): string {
+    if (!date) return this.getTodayString();
 
+    // Validate format
     const parsed = new Date(`${date}T00:00:00`);
     if (Number.isNaN(parsed.getTime())) {
-      return new Date();
+      return this.getTodayString();
     }
 
-    return parsed;
-  }
-
-  private startOfDay(date: Date): Date {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }
-
-  private endOfDay(date: Date): Date {
-    const d = new Date(date);
-    d.setHours(23, 59, 59, 999);
-    return d;
+    return date; // Giữ nguyên string từ frontend
   }
 
   /**
-   * Tuần tính từ thứ 2 đến chủ nhật
+   * Lấy ngày hôm nay theo local time của server
    */
-  private startOfWeek(date: Date): Date {
-    const d = this.startOfDay(date);
-    const day = d.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + diff);
-    return d;
+  private getTodayString(): string {
+    const now = new Date();
+    return this.dateToString(now);
   }
 
-  private endOfWeek(date: Date): Date {
-    const d = this.startOfWeek(date);
-    d.setDate(d.getDate() + 6);
-    return this.endOfDay(d);
+  /**
+   * Lấy khoảng tuần hiện tại (thứ 2 -> chủ nhật)
+   */
+  private getCurrentWeekRange() {
+    const now = new Date();
+    const day = now.getDay(); // 0 = CN, 1 = T2, ...
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+
+    const monday = new Date(now);
+    monday.setDate(now.getDate() + diffToMonday);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+
+    return {
+      weekStartStr: this.dateToString(monday),
+      weekEndStr: this.dateToString(sunday),
+    };
   }
 
-  private startOfMonth(date: Date): Date {
-    return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
-  }
+  /**
+   * Lấy khoảng tháng hiện tại
+   */
+  private getCurrentMonthRange() {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
-  private endOfMonth(date: Date): Date {
-    return new Date(
-      date.getFullYear(),
-      date.getMonth() + 1,
-      0,
-      23,
-      59,
-      59,
-      999,
-    );
+    return {
+      monthStartStr: this.dateToString(firstDay),
+      monthEndStr: this.dateToString(lastDay),
+    };
   }
 
   private toNumber(value: unknown): number {
@@ -361,7 +408,7 @@ export class DashboardService {
     return Number.isNaN(parsed) ? 0 : parsed;
   }
 
-  private toDateString(date: Date): string {
+  private dateToString(date: Date): string {
     const yyyy = date.getFullYear();
     const mm = `${date.getMonth() + 1}`.padStart(2, '0');
     const dd = `${date.getDate()}`.padStart(2, '0');

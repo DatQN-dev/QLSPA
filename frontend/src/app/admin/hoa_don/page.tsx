@@ -14,12 +14,11 @@ import {
 } from "src/app/services/hoaDon.service";
 
 import { layDanhSachLichHen } from "src/app/services/lichHen.service";
-// --- BỔ SUNG IMPORT layKhuyenMaiHopLe ---
 import {
   layDanhSachKhuyenMai,
   layKhuyenMaiHopLe,
 } from "src/app/services/khuyenMai.service";
-import { layDanhSachSanPham } from "src/app/services/sanPham.service";
+import { layDanhSachHangHoa } from "src/app/services/khoHangHoa.service";
 
 type LichHenOption = {
   ID: number;
@@ -71,8 +70,8 @@ type KhuyenMaiOption = {
 
 type SanPhamOption = {
   ID: number;
-  MA_SAN_PHAM: string;
-  TEN_SAN_PHAM: string;
+  MA_HANG: string;
+  TEN_HANG: string;
   GIA_BAN: number | string;
   SO_LUONG_TON: number;
   DANG_HOAT_DONG?: boolean;
@@ -305,6 +304,7 @@ export default function PageHoaDon() {
   const [mutating, setMutating] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [successMsg, setSuccessMsg] = React.useState<string | null>(null);
+  const [toastErr, setToastErr] = React.useState<string | null>(null);
 
   const [q, setQ] = React.useState("");
   const [page, setPage] = React.useState(1);
@@ -327,7 +327,6 @@ export default function PageHoaDon() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<HoaDon | null>(null);
 
-  // Biến dùng để tránh hiện thông báo VIP nhiều lần
   const toastedVipRef = React.useRef<string | null>(null);
 
   const successTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
@@ -336,6 +335,7 @@ export default function PageHoaDon() {
 
   const showSuccess = React.useCallback((message: string) => {
     setErr(null);
+    setToastErr(null);
     setSuccessMsg(message);
 
     if (successTimeoutRef.current) {
@@ -344,7 +344,16 @@ export default function PageHoaDon() {
 
     successTimeoutRef.current = setTimeout(() => {
       setSuccessMsg(null);
-    }, 4000); // Kéo dài thời gian báo hiệu một chút để đọc chữ VIP
+    }, 4000);
+  }, []);
+
+  const showError = React.useCallback((message: string) => {
+    setSuccessMsg(null);
+    setToastErr(message);
+
+    setTimeout(() => {
+      setToastErr(null);
+    }, 5000);
   }, []);
 
   React.useEffect(() => {
@@ -371,7 +380,6 @@ export default function PageHoaDon() {
   // --- BỔ SUNG EFFECT: TỰ ĐỘNG TẢI KHUYẾN MÃI VIP DỰA VÀO KHÁCH HÀNG ---
   React.useEffect(() => {
     async function loadKhuyenMaiVIP() {
-      // Chỉ chạy khi modal đang mở, đã chọn lịch hẹn và dữ liệu dsLichHen đã sẵn sàng
       if (!isModalOpen || !form.LICH_HEN_ID || dsLichHen.length === 0) return;
 
       const lichHen = dsLichHen.find(
@@ -385,7 +393,6 @@ export default function PageHoaDon() {
           const res = await layKhuyenMaiHopLe(khachHangId);
           setDsKhuyenMai(res.data || []);
 
-          // Hiện thông báo xanh nếu đạt điều kiện VIP (Chỉ báo 1 lần cho mỗi lịch hẹn để tránh khó chịu)
           if (
             res.soLanDaDi >= 5 &&
             mode === "create" &&
@@ -404,6 +411,52 @@ export default function PageHoaDon() {
 
     loadKhuyenMaiVIP();
   }, [form.LICH_HEN_ID, isModalOpen, dsLichHen, mode, showSuccess]);
+
+  // --- BỔ SUNG EFFECT: TỰ ĐỘNG ĐIỀN NGÀY THANH TOÁN KHI CÓ LỊCH HẸN ---
+  React.useEffect(() => {
+    if (
+      mode === "create" &&
+      form.LICH_HEN_ID &&
+      isModalOpen &&
+      dsLichHen.length > 0 &&
+      !form.NGAY_THANH_TOAN
+    ) {
+      const lichHen = dsLichHen.find(
+        (lh) => String(lh.ID) === String(form.LICH_HEN_ID),
+      );
+
+      if (lichHen) {
+        const thongTin = lichHen as any;
+        const ngayHenRaw =
+          thongTin?.NGAY_HEN ||
+          thongTin?.ngay_hen ||
+          thongTin?.THOI_GIAN ||
+          thongTin?.thoi_gian ||
+          thongTin?.CREATED_AT ||
+          thongTin?.createdAt;
+
+        let ngayThanhToanMoi = "";
+
+        if (ngayHenRaw) {
+          if (typeof ngayHenRaw === "string" && ngayHenRaw.includes("/")) {
+            const datePart = ngayHenRaw.split(" ")[0];
+            const parts = datePart.split("/");
+            if (parts.length === 3) {
+              ngayThanhToanMoi = `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+            }
+          } else {
+            ngayThanhToanMoi = formatDateInput(ngayHenRaw);
+          }
+        }
+
+        if (!ngayThanhToanMoi) {
+          ngayThanhToanMoi = new Date().toISOString().split("T")[0];
+        }
+
+        setForm((prev) => ({ ...prev, NGAY_THANH_TOAN: ngayThanhToanMoi }));
+      }
+    }
+  }, [form.LICH_HEN_ID, isModalOpen, dsLichHen, form.NGAY_THANH_TOAN, mode]);
 
   // --- NHẬN DATA TỪ TRANG LỊCH HẸN TRUYỀN SANG ---
   React.useEffect(() => {
@@ -478,11 +531,10 @@ export default function PageHoaDon() {
       const [lichHenRes, khuyenMaiRes, sanPhamRes] = await Promise.all([
         layDanhSachLichHen?.(1, 9999, "") ?? Promise.resolve([]),
         layDanhSachKhuyenMai?.(1, 9999, "") ?? Promise.resolve([]),
-        layDanhSachSanPham?.(1, 9999, "") ?? Promise.resolve([]),
+        layDanhSachHangHoa?.(1, 9999, "", 1) ?? Promise.resolve([]),
       ]);
 
       setDsLichHen(extractArray<LichHenOption>(lichHenRes));
-      // Ban đầu nạp toàn bộ KM, nhưng khi mở form sẽ tự được lọc lại bởi hàm useEffect KhuyenMaiVIP
       setDsKhuyenMai(extractArray<KhuyenMaiOption>(khuyenMaiRes));
       setDsSanPham(extractArray<SanPhamOption>(sanPhamRes));
     } catch (e) {
@@ -540,10 +592,9 @@ export default function PageHoaDon() {
 
     const items: HoaDonSanPhamFormItem[] = Array.isArray(chiTietRaw)
       ? chiTietRaw.map((item: any) => ({
-          SAN_PHAM_ID: Number(item.SAN_PHAM_ID),
-          TEN_SAN_PHAM:
-            item?.SAN_PHAM?.TEN_SAN_PHAM || item?.TEN_SAN_PHAM || "",
-          MA_SAN_PHAM: item?.SAN_PHAM?.MA_SAN_PHAM || item?.MA_SAN_PHAM || "",
+          SAN_PHAM_ID: Number(item.HANG_HOA_ID || item.SAN_PHAM_ID),
+          TEN_SAN_PHAM: item?.HANG_HOA?.TEN_HANG || item?.TEN_SAN_PHAM || "",
+          MA_SAN_PHAM: item?.HANG_HOA?.MA_HANG || item?.MA_SAN_PHAM || "",
           DON_GIA: Number(item.DON_GIA || 0),
           SO_LUONG: Number(item.SO_LUONG || 0),
           THANH_TIEN: Number(item.THANH_TIEN || 0),
@@ -636,8 +687,8 @@ export default function PageHoaDon() {
           ...p.DANH_SACH_SAN_PHAM,
           {
             SAN_PHAM_ID: sanPham.ID,
-            TEN_SAN_PHAM: sanPham.TEN_SAN_PHAM,
-            MA_SAN_PHAM: sanPham.MA_SAN_PHAM,
+            TEN_SAN_PHAM: sanPham.TEN_HANG,
+            MA_SAN_PHAM: sanPham.MA_HANG,
             DON_GIA: donGia,
             SO_LUONG: soLuong,
             THANH_TIEN: donGia * soLuong,
@@ -738,7 +789,7 @@ export default function PageHoaDon() {
             : undefined,
         GHI_CHU: form.GHI_CHU.trim() || undefined,
         DANH_SACH_SAN_PHAM: form.DANH_SACH_SAN_PHAM.map((item) => ({
-          SAN_PHAM_ID: item.SAN_PHAM_ID,
+          HANG_HOA_ID: item.SAN_PHAM_ID,
           SO_LUONG: Number(item.SO_LUONG),
         })),
       };
@@ -770,14 +821,11 @@ export default function PageHoaDon() {
 
     try {
       const payload = {
-        MA_HOA_DON: form.MA_HOA_DON.trim().toUpperCase(),
         LICH_HEN_ID: Number(form.LICH_HEN_ID),
         KHUYEN_MAI_ID: toNumberOrUndefined(form.KHUYEN_MAI_ID),
         TIEN_DICH_VU: tienDichVu,
-
         GIAM_GIA: tongGiamGia,
         TIEN_COC: tienDaCoc,
-
         PHUONG_THUC_THANH_TOAN:
           paymentMethodToApi(form.PHUONG_THUC_THANH_TOAN) || undefined,
         TRANG_THAI_THANH_TOAN:
@@ -788,7 +836,7 @@ export default function PageHoaDon() {
             : undefined,
         GHI_CHU: form.GHI_CHU.trim() || undefined,
         DANH_SACH_SAN_PHAM: form.DANH_SACH_SAN_PHAM.map((item) => ({
-          SAN_PHAM_ID: item.SAN_PHAM_ID,
+          HANG_HOA_ID: item.SAN_PHAM_ID,
           SO_LUONG: Number(item.SO_LUONG),
         })),
       };
@@ -802,7 +850,9 @@ export default function PageHoaDon() {
     } catch (e: any) {
       console.error("Lỗi cập nhật hóa đơn:", e?.response?.data || e);
       const msg = e?.response?.data?.message || e?.message || "Lỗi thao tác";
-      setErr(Array.isArray(msg) ? msg.join(", ") : String(msg));
+      const errText = Array.isArray(msg) ? msg.join(", ") : String(msg);
+      setIsModalOpen(false);
+      showError(errText);
     } finally {
       setMutating(false);
     }
@@ -905,6 +955,29 @@ export default function PageHoaDon() {
 
           {err && <div className={styles["kh-alert"]}>{err}</div>}
 
+          {toastErr && (
+            <div
+              style={{
+                position: "fixed",
+                top: "100px",
+                left: "50%",
+                transform: "translateX(-50%)",
+                zIndex: 9999,
+                padding: "16px 28px",
+                borderRadius: "8px",
+                backgroundColor: "#ef4444",
+                color: "#fff",
+                fontWeight: "bold",
+                fontSize: "15px",
+                boxShadow: "0 8px 24px rgba(239,68,68,0.35)",
+                animation: "slideIn 0.3s ease",
+                maxWidth: "90vw",
+              }}
+            >
+              ⚠️ {toastErr}
+            </div>
+          )}
+
           {successMsg && (
             <div
               className={styles["kh-alert"]}
@@ -982,12 +1055,10 @@ export default function PageHoaDon() {
                           </td>
                           <td>{formatMoney((x as any).TONG_TIEN)}</td>
 
-                          {/* Render riêng tiền Khuyến mãi */}
                           <td style={{ color: "#10b981", fontWeight: "500" }}>
                             {formatMoney((x as any).GIAM_GIA)}
                           </td>
 
-                          {/* Render riêng tiền Cọc */}
                           <td style={{ color: "#722ed1", fontWeight: "600" }}>
                             {formatMoney((x as any).TIEN_COC)}
                           </td>
@@ -1183,16 +1254,48 @@ export default function PageHoaDon() {
                       );
                       const tienDichVuSelected =
                         getTienDichVuFromLichHen(lichHen);
-
                       const tienCocSelected =
                         lichHen?.TRANG_THAI === "DEPOSITED" ? "50000" : "0";
+
+                      const thongTin = lichHen as any;
+                      const ngayHenRaw =
+                        thongTin?.NGAY_HEN ||
+                        thongTin?.ngay_hen ||
+                        thongTin?.THOI_GIAN ||
+                        thongTin?.thoi_gian ||
+                        thongTin?.CREATED_AT ||
+                        thongTin?.createdAt;
+
+                      let ngayThanhToanMoi = "";
+
+                      if (ngayHenRaw) {
+                        if (
+                          typeof ngayHenRaw === "string" &&
+                          ngayHenRaw.includes("/")
+                        ) {
+                          const datePart = ngayHenRaw.split(" ")[0];
+                          const parts = datePart.split("/");
+                          if (parts.length === 3) {
+                            ngayThanhToanMoi = `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+                          }
+                        } else {
+                          ngayThanhToanMoi = formatDateInput(ngayHenRaw);
+                        }
+                      }
+
+                      if (!ngayThanhToanMoi && lichHenId) {
+                        ngayThanhToanMoi = new Date()
+                          .toISOString()
+                          .split("T")[0];
+                      }
 
                       setForm((p) => ({
                         ...p,
                         LICH_HEN_ID: lichHenId,
                         TIEN_DICH_VU: String(tienDichVuSelected),
                         TIEN_COC: tienCocSelected,
-                        KHUYEN_MAI_ID: "", // Bỏ trống mã KM để nó tự động check VIP
+                        KHUYEN_MAI_ID: "",
+                        NGAY_THANH_TOAN: ngayThanhToanMoi || p.NGAY_THANH_TOAN,
                       }));
                     }}
                   >
@@ -1251,7 +1354,6 @@ export default function PageHoaDon() {
                   </select>
                 </label>
 
-                {/* --- Ô NHẬP TIỀN CỌC GÁN VỚI TIEN_COC --- */}
                 <label
                   className={styles["kh-field"]}
                   style={{ gridColumn: "span 2" }}
@@ -1263,15 +1365,11 @@ export default function PageHoaDon() {
                     style={{
                       color: "#722ed1",
                       fontWeight: "bold",
-                      backgroundColor: "#f9f0ff",
+                      backgroundColor: "#f3f4f6",
+                      cursor: "not-allowed",
                     }}
                     value={form.TIEN_COC}
-                    onChange={(e) =>
-                      setForm((p) => ({
-                        ...p,
-                        TIEN_COC: onlyDigits(e.target.value),
-                      }))
-                    }
+                    readOnly
                     placeholder="0"
                   />
                 </label>
@@ -1591,8 +1689,8 @@ export default function PageHoaDon() {
                       )
                       .map((item) => (
                         <option key={item.ID} value={item.ID}>
-                          {item.TEN_SAN_PHAM} - {formatMoney(item.GIA_BAN)}{" "}
-                          (Tồn: {item.SO_LUONG_TON})
+                          {item.TEN_HANG} - {formatMoney(item.GIA_BAN)} (Tồn:{" "}
+                          {item.SO_LUONG_TON})
                         </option>
                       ))}
                   </select>

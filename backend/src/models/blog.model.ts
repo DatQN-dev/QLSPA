@@ -73,16 +73,12 @@ export class Blog extends TimestampsModel {
   })
   declare DANG_HIEN_THI: boolean;
 
-  // ======================================================
-  // LIÊN KẾT: LƯU LẠI AI LÀ NGƯỜI ĐĂNG BÀI BLOG NÀY
-  // ======================================================
   @ForeignKey(() => TaiKhoan)
   @Column({ type: DataType.INTEGER, allowNull: true })
   declare ID_TAI_KHOAN: number | null;
 
   @BelongsTo(() => TaiKhoan, 'ID_TAI_KHOAN')
   declare NGUOI_DANG: TaiKhoan;
-  // ======================================================
 
   public static SCHEMA = {
     MA_BLOG: Joi.string().trim().max(50),
@@ -92,7 +88,7 @@ export class Blog extends TimestampsModel {
     HINH_ANH_URL: Joi.string().trim().max(500).allow(null, '').optional(),
     SLUG: Joi.string().trim().max(255).allow(null, '').optional(),
     DANG_HIEN_THI: Joi.boolean().optional(),
-    ID_TAI_KHOAN: Joi.number().integer().allow(null).optional(), // Thêm vào validate
+    ID_TAI_KHOAN: Joi.number().integer().allow(null).optional(),
   };
 
   public static VALIDATE_SCHEMA = Joi.object(Blog.SCHEMA);

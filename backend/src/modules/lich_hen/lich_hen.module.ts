@@ -6,11 +6,18 @@ import { LichHen } from 'src/models/lich_hen.model';
 import { LichHenController } from './lich_hen.controller';
 import { LichHenService } from './lich_hen.service';
 import { DichVu } from 'src/models/dich_vu.model';
-import { MomoService } from './momo.service';
+import { VnpayService } from './vnpay.service';
+import { KhoVatTuModule } from '../kho_vat_tu/kho_vat_tu.module';
 
 @Module({
-  imports: [SequelizeModule.forFeature([LichHen, KhachHang, NhanVien, DichVu])],
+  imports: [
+    SequelizeModule.forFeature([LichHen, KhachHang, NhanVien, DichVu]),
+    // Import KhoVatTuModule để inject KhoVatTuService
+    // → Cho phép trừ kho tự động khi lịch hẹn hoàn thành
+    KhoVatTuModule,
+  ],
   controllers: [LichHenController],
-  providers: [LichHenService, MomoService],
+  providers: [LichHenService, VnpayService],
 })
 export class LichHenModule {}
+

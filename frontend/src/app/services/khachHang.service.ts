@@ -2,7 +2,8 @@ import { apiClient } from "../lib/apiClient";
 import { KhachHang } from "../types/khachHang";
 
 export type CreateKhachHangPayload = {
-  MA_KHACH_HANG: string;
+  /** Tuỳ chọn — backend tự sinh mã nếu bỏ trống */
+  MA_KHACH_HANG?: string;
   HO_TEN: string;
   SO_DIEN_THOAI?: string | null;
   EMAIL?: string | null;

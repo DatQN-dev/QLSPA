@@ -90,7 +90,11 @@ const containerVariants = {
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: "easeOut" as const },
+  },
 };
 
 export default function BlogPage() {
@@ -139,8 +143,8 @@ export default function BlogPage() {
     }).format(new Date(date));
   };
 
-  const getBlogHref = (item: BlogItem) => {
-    return item.SLUG ? `/blog/${item.SLUG}` : `/blog/id/${item.ID}`;
+  const getBlogHref = (_item: BlogItem) => {
+    return "https://www.vinmec.com/vie/bai-viet/cham-soc-da-mat-dung-cach-vi";
   };
 
   return (

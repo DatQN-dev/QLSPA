@@ -6,7 +6,6 @@ import { DichVuModule } from './modules/dich_vu/dich_vu.module';
 import { KhachHangModule } from './modules/khach_hang/khach_hang.module';
 import { LichHenModule } from './modules/lich_hen/lich_hen.module';
 import { NhanVienModule } from './modules/nhan_vien/nhan_vien.module';
-import { SanPhamModule } from './modules/san_pham/san_pham.module';
 import { LoaiDichVuModule } from './modules/loai_dich_vu/loai_dich_vu.module';
 import { AuthModule } from './modules/login/auth.module';
 import { SuKienModule } from './modules/events/event.module';
@@ -18,6 +17,8 @@ import { BlogModule } from './modules/blogs/blog.module';
 import { ConsultCallModule } from './modules/call/consult-call.module';
 import { NhatKyModule } from './modules/nhat_ky/nhat_ky.module';
 import { LichLamViecModule } from './modules/lich_lam_viec/lich_lam_viec.module';
+import { ThietLapModule } from './modules/thiet_lap/thiet_lap.module';
+import { KhoVatTuModule } from './modules/kho_vat_tu/kho_vat_tu.module';
 
 @Module({
   imports: [
@@ -51,7 +52,6 @@ import { LichLamViecModule } from './modules/lich_lam_viec/lich_lam_viec.module'
     KhachHangModule,
     LichHenModule,
     NhanVienModule,
-    SanPhamModule,
     LoaiDichVuModule,
     AuthModule,
     SuKienModule,
@@ -63,6 +63,9 @@ import { LichLamViecModule } from './modules/lich_lam_viec/lich_lam_viec.module'
     ConsultCallModule,
     NhatKyModule,
     LichLamViecModule,
+    ThietLapModule,
+    KhoVatTuModule,
   ],
 })
 export class AppModule {}
+

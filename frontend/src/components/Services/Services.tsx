@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import "./Services.css";
 
 const API_URL = "http://localhost:3000";
@@ -117,7 +118,7 @@ export default function Services() {
     const fetchServices = async () => {
       try {
         const res = await fetch(
-          `${API_URL}/dich-vu/paginate?page=1&limit=1000`,
+          `${API_URL}/dich-vu/paginate?page=1&limit=6`,
         );
 
         let serviceData: DichVu[] = [];
@@ -248,6 +249,29 @@ export default function Services() {
             <div className="services__state">Chưa có dịch vụ nào.</div>
           )}
         </div>
+
+        {/* Nút xem tất cả dịch vụ */}
+        {!loading && uiServices.length > 0 && (
+          <div style={{ textAlign: "center", marginTop: "40px" }}>
+            <Link
+              href="/dich-vu"
+              style={{
+                display: "inline-block",
+                padding: "14px 40px",
+                background: "linear-gradient(135deg, #ff4f9a, #b96bff)",
+                color: "#fff",
+                borderRadius: "999px",
+                fontSize: "16px",
+                fontWeight: 600,
+                textDecoration: "none",
+                boxShadow: "0 8px 20px rgba(255, 79, 154, 0.3)",
+                transition: "all 0.3s ease",
+              }}
+            >
+              Xem tất cả dịch vụ →
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

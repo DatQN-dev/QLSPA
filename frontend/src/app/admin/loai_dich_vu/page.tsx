@@ -757,7 +757,7 @@ function DetailRow({
   isTextarea,
 }: {
   label: string;
-  value?: string;
+  value?: string | null;
   full?: boolean;
   isTextarea?: boolean;
 }) {

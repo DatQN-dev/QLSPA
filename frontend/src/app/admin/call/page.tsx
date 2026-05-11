@@ -120,6 +120,7 @@ export default function AdminConsultCallPage() {
   const localVideoTrackRef = React.useRef<ICameraVideoTrack | null>(null);
   const [isMicOn, setIsMicOn] = React.useState(true);
   const [isCamOn, setIsCamOn] = React.useState(true);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
   const [agoraError, setAgoraError] = React.useState<string | null>(null);
 
   const APP_ID = "8253c79f65a9446b969bb756893595ed";
@@ -287,6 +288,7 @@ export default function AdminConsultCallPage() {
       });
       setActiveCall(response);
       setDetail(response.request);
+      setIsFullscreen(true);
       setSuccess(
         `Đã nhận cuộc gọi từ ${response.request.HO_TEN}. Đang kết nối...`,
       );
@@ -342,6 +344,7 @@ export default function AdminConsultCallPage() {
       );
       setDetail((prev) => (prev?.ID === response.ID ? response : prev));
       setSuccess(`Đã kết thúc cuộc gọi ${response.MA_YEU_CAU}.`);
+      setIsFullscreen(false);
       leaveAgoraCall();
     } catch (err) {
       setError(
@@ -618,163 +621,17 @@ export default function AdminConsultCallPage() {
                   </p>
                 </div>
 
-                {/* KHUNG VIDEO VUÔNG VỨC - KHÔNG BO CÔNG */}
+                {/* Nút mở lại fullscreen nếu đang trong cuộc gọi */}
                 {activeCall?.request?.ID === detail.ID &&
-                  detail.TRANG_THAI === "ACCEPTED" && (
-                    <div
-                      style={{
-                        backgroundColor: "#1e293b",
-                        padding: "16px",
-                        marginTop: "20px",
-                        border: "1px solid #0f172a",
-                      }}
-                    >
-                      {agoraError && (
-                        <div
-                          style={{
-                            color: "#ef4444",
-                            marginBottom: "12px",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {agoraError}
-                        </div>
-                      )}
-
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "16px",
-                          height: "300px",
-                          marginBottom: "16px",
-                        }}
+                  detail.TRANG_THAI === "ACCEPTED" && !isFullscreen && (
+                    <div style={{ marginTop: "20px" }}>
+                      <button
+                        onClick={() => setIsFullscreen(true)}
+                        className={styles.primaryButton}
+                        style={{ width: "100%" }}
                       >
-                        {/* Video Khách hàng (Vuông vức) */}
-                        <div
-                          id="admin-remote-video"
-                          style={{
-                            flex: 1,
-                            backgroundColor: "#0f172a",
-                            position: "relative",
-                            border: "1px solid #334155",
-                          }}
-                        >
-                          <div
-                            style={{
-                              position: "absolute",
-                              top: 0,
-                              left: 0,
-                              background: "rgba(0,0,0,0.7)",
-                              padding: "6px 12px",
-                              color: "white",
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              letterSpacing: "1px",
-                            }}
-                          >
-                            KHÁCH HÀNG
-                          </div>
-                        </div>
-
-                        {/* Video Admin (Vuông vức) */}
-                        <div
-                          id="admin-local-video"
-                          style={{
-                            width: "160px",
-                            backgroundColor: "#0f172a",
-                            position: "relative",
-                            border: "1px solid #334155",
-                          }}
-                        >
-                          <div
-                            style={{
-                              position: "absolute",
-                              top: 0,
-                              left: 0,
-                              background: "rgba(0,0,0,0.7)",
-                              padding: "6px 12px",
-                              color: "white",
-                              fontSize: "14px",
-                              fontWeight: "bold",
-                              letterSpacing: "1px",
-                            }}
-                          >
-                            ADMIN
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* NÚT ĐIỀU KHIỂN HÌNH CHỮ NHẬT SẮC CẠNH */}
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "center",
-                          gap: "12px",
-                        }}
-                      >
-                        <button
-                          onClick={toggleMic}
-                          style={{
-                            padding: "10px 20px",
-                            border: "1px solid transparent",
-                            backgroundColor: isMicOn ? "#3b82f6" : "#ef4444",
-                            color: "white",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            fontFamily: '"Times New Roman", serif',
-                            fontWeight: "bold",
-                            fontSize: "1rem",
-                          }}
-                        >
-                          {isMicOn ? (
-                            <>
-                              <Mic size={18} /> TẮT MIC
-                            </>
-                          ) : (
-                            <>
-                              <MicOff size={18} /> BẬT MIC
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          onClick={toggleCam}
-                          style={{
-                            padding: "10px 20px",
-                            border: "1px solid transparent",
-                            backgroundColor: isCamOn ? "#3b82f6" : "#ef4444",
-                            color: "white",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            fontFamily: '"Times New Roman", serif',
-                            fontWeight: "bold",
-                            fontSize: "1rem",
-                          }}
-                        >
-                          {isCamOn ? (
-                            <>
-                              <Video size={18} /> TẮT CAM
-                            </>
-                          ) : (
-                            <>
-                              <VideoOff size={18} /> BẬT CAM
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          onClick={() => handleEndCall(detail)}
-                          disabled={mutating}
-                          className={styles.endButton}
-                          style={{ borderRadius: 0 }}
-                        >
-                          <PhoneOff size={18} /> KẾT THÚC
-                        </button>
-                      </div>
+                        <PhoneCall size={18} /> Mở lại màn hình cuộc gọi
+                      </button>
                     </div>
                   )}
               </div>
@@ -787,6 +644,222 @@ export default function AdminConsultCallPage() {
           </aside>
         </div>
       </div>
+      {/* === FULLSCREEN VIDEO CALL OVERLAY === */}
+      {isFullscreen && activeCall && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            backgroundColor: "#0f172a",
+            display: "flex",
+            flexDirection: "column",
+            fontFamily: '"Times New Roman", serif',
+          }}
+        >
+          {/* Header bar */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "16px 24px",
+              backgroundColor: "rgba(0,0,0,0.5)",
+            }}
+          >
+            <div style={{ color: "white" }}>
+              <div style={{ fontSize: "1.1rem", fontWeight: "bold" }}>
+                Cuộc gọi tư vấn — {activeCall.request?.HO_TEN || "Khách hàng"}
+              </div>
+              <div style={{ fontSize: "0.9rem", color: "#94a3b8" }}>
+                {activeCall.request?.SO_DIEN_THOAI || ""}
+              </div>
+            </div>
+            <button
+              onClick={() => setIsFullscreen(false)}
+              style={{
+                padding: "8px 16px",
+                backgroundColor: "#334155",
+                color: "white",
+                border: "1px solid #475569",
+                cursor: "pointer",
+                fontFamily: '"Times New Roman", serif',
+                fontWeight: "bold",
+                fontSize: "0.95rem",
+              }}
+            >
+              Thu nhỏ
+            </button>
+          </div>
+
+          {agoraError && (
+            <div
+              style={{
+                color: "#ef4444",
+                padding: "12px 24px",
+                fontWeight: "bold",
+                backgroundColor: "rgba(239,68,68,0.1)",
+              }}
+            >
+              {agoraError}
+            </div>
+          )}
+
+          {/* Video area */}
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              gap: "16px",
+              padding: "16px 24px",
+              minHeight: 0,
+            }}
+          >
+            {/* Remote video (khách hàng) */}
+            <div
+              id="admin-remote-video"
+              style={{
+                flex: 1,
+                backgroundColor: "#1e293b",
+                position: "relative",
+                border: "1px solid #334155",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  background: "rgba(0,0,0,0.7)",
+                  padding: "8px 16px",
+                  color: "white",
+                  fontSize: "14px",
+                  fontWeight: "bold",
+                  letterSpacing: "1px",
+                  zIndex: 1,
+                }}
+              >
+                KHÁCH HÀNG
+              </div>
+            </div>
+
+            {/* Local video (admin) */}
+            <div
+              id="admin-local-video"
+              style={{
+                width: "280px",
+                backgroundColor: "#1e293b",
+                position: "relative",
+                border: "1px solid #334155",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  background: "rgba(0,0,0,0.7)",
+                  padding: "8px 16px",
+                  color: "white",
+                  fontSize: "14px",
+                  fontWeight: "bold",
+                  letterSpacing: "1px",
+                  zIndex: 1,
+                }}
+              >
+                ADMIN
+              </div>
+            </div>
+          </div>
+
+          {/* Controls bar */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "16px",
+              padding: "20px 24px",
+              backgroundColor: "rgba(0,0,0,0.5)",
+            }}
+          >
+            <button
+              onClick={toggleMic}
+              style={{
+                padding: "12px 28px",
+                border: "1px solid transparent",
+                backgroundColor: isMicOn ? "#3b82f6" : "#ef4444",
+                color: "white",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                fontFamily: '"Times New Roman", serif',
+                fontWeight: "bold",
+                fontSize: "1.05rem",
+              }}
+            >
+              {isMicOn ? (
+                <>
+                  <Mic size={20} /> TẮT MIC
+                </>
+              ) : (
+                <>
+                  <MicOff size={20} /> BẬT MIC
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={toggleCam}
+              style={{
+                padding: "12px 28px",
+                border: "1px solid transparent",
+                backgroundColor: isCamOn ? "#3b82f6" : "#ef4444",
+                color: "white",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                fontFamily: '"Times New Roman", serif',
+                fontWeight: "bold",
+                fontSize: "1.05rem",
+              }}
+            >
+              {isCamOn ? (
+                <>
+                  <Video size={20} /> TẮT CAM
+                </>
+              ) : (
+                <>
+                  <VideoOff size={20} /> BẬT CAM
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                if (detail) handleEndCall(detail);
+              }}
+              disabled={mutating}
+              style={{
+                padding: "12px 28px",
+                border: "1px solid transparent",
+                backgroundColor: "#ef4444",
+                color: "white",
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                fontFamily: '"Times New Roman", serif',
+                fontWeight: "bold",
+                fontSize: "1.05rem",
+              }}
+            >
+              <PhoneOff size={20} /> KẾT THÚC
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

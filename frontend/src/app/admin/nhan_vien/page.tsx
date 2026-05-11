@@ -886,7 +886,7 @@ export default function PageNhanVien() {
                       setForm((p) => ({ ...p, VAI_TRO: e.target.value }))
                     }
                   >
-                    <option value="staff">Nhân viên (Thợ)</option>
+                    <option value="staff">Nhân viên</option>
                     {isSuperAdmin && (
                       <option value="admin">Quản lý (Admin)</option>
                     )}

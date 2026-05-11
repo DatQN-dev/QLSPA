@@ -1,23 +1,25 @@
 import { apiClient } from "../lib/apiClient";
 import { HoaDon } from "../types/hoaDon";
 
+/** Khớp backend `HoaDonHangHoaItemDto` — dùng HANG_HOA_ID (kho hàng hóa). */
 export type HoaDonSanPhamPayload = {
-  SAN_PHAM_ID: number;
+  HANG_HOA_ID: number;
   SO_LUONG: number;
 };
 
+/**
+ * Khớp `CreateHoaDonDto` — backend tự tính TIEN_SAN_PHAM, TONG_TIEN, THANH_TIEN
+ * từ chi tiết hàng và khuyến mãi.
+ */
 export type CreateHoaDonPayload = {
   MA_HOA_DON: string;
   LICH_HEN_ID: number;
   KHUYEN_MAI_ID?: number | null;
 
-  TIEN_DICH_VU: number;
-  TIEN_SAN_PHAM: number;
-  TONG_TIEN: number;
+  TIEN_DICH_VU?: number;
+  /** Giảm giá nhập thêm (VNĐ); giảm từ khuyến mãi backend tính theo KHUYEN_MAI_ID */
   GIAM_GIA?: number;
-  THANH_TIEN: number;
-
-  TIEN_COC: number;
+  TIEN_COC?: number;
 
   PHUONG_THUC_THANH_TOAN?: string | null;
   TRANG_THAI_THANH_TOAN?: string | null;

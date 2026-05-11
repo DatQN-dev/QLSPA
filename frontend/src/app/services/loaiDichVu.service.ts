@@ -2,7 +2,8 @@ import { apiClient } from "src/app/lib/apiClient";
 import { LoaiDichVu } from "src/app/types/loaiDichVu";
 
 export type CreateLoaiDichVuPayload = {
-  MA_LOAI: string;
+  /** Tuỳ chọn — backend ghi đè mã tự sinh khi tạo */
+  MA_LOAI?: string;
   TEN_LOAI: string;
   MO_TA?: string | null;
 };

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
 import Image from "next/image";
+import Link from "next/link";
 import "./Event.css";
 
 const API_URL = "http://localhost:3000";
@@ -70,7 +71,7 @@ export default function Event() {
     const fetchEvents = async () => {
       try {
         const res = await fetch(
-          `${API_URL}/su-kien/paginate?page=1&limit=1000`,
+          `${API_URL}/su-kien/paginate?page=1&limit=3`,
         );
 
         if (res.ok) {
@@ -101,7 +102,7 @@ export default function Event() {
                     minute: "2-digit",
                   }).format(new Date(item.THOI_GIAN_BAT_DAU))
                 : "--:--",
-              location: item.DIA_DIEM || "SpaASP Center",
+              location: item.DIA_DIEM || "SpaNew Center",
               img: getImageSrc(item.ANH_SU_KIEN),
             }));
 
@@ -194,6 +195,29 @@ export default function Event() {
             <div className="events__empty">Hiện tại chưa có sự kiện nào.</div>
           )}
         </div>
+
+        {/* Nút xem tất cả sự kiện */}
+        {!loading && events.length > 0 && (
+          <div style={{ textAlign: "center", marginTop: "40px" }}>
+            <Link
+              href="/su-kien"
+              style={{
+                display: "inline-block",
+                padding: "14px 40px",
+                background: "linear-gradient(135deg, #ff4f9a, #b96bff)",
+                color: "#fff",
+                borderRadius: "999px",
+                fontSize: "16px",
+                fontWeight: 600,
+                textDecoration: "none",
+                boxShadow: "0 8px 20px rgba(255, 79, 154, 0.3)",
+                transition: "all 0.3s ease",
+              }}
+            >
+              Xem tất cả sự kiện →
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -161,3 +161,32 @@
   .testimonial__grid { grid-template-columns: 1fr; }
   .testimonial__title { font-size: 38px; }
 }
+
+@media (max-width: 640px) {
+  .testimonial {
+    padding: 60px 0;
+  }
+  .tcard {
+    padding: 24px 20px;
+  }
+  .tcard__quote {
+    font-size: 50px;
+    top: 5px;
+    right: 16px;
+  }
+  .tcard__text {
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .tcard__name {
+    font-size: 17px;
+  }
+  .testimonial__arrows button {
+    width: 42px;
+    height: 42px;
+  }
+  .testimonial__title {
+    font-size: 30px;
+  }
+}

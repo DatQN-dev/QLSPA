@@ -1,7 +1,5 @@
 import { SyntheticEvent } from "react";
-import cx from 'classnames';
-import { generateId } from '../utils/common.utils';
-import { Tooltip } from 'primereact/tooltip';
+import cx from "classnames";
 
 type IconLinkProps = {
     className?: string;

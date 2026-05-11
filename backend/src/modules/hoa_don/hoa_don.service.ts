@@ -8,9 +8,11 @@ import { Op, Sequelize, Transaction } from 'sequelize';
 
 import { HoaDon } from '../../models/hoa_don.model';
 import { HoaDonSanPham } from '../../models/hoa_don_san_pham.model';
-import { SanPham } from '../../models/san_pham.model';
+import { KhoHangHoa, LoaiHangHoa } from '../../models/kho_hang_hoa.model';
 import { KhuyenMai } from '../../models/khuyen_mai.model';
+import { AppointmentStatus, LichHen } from '../../models/lich_hen.model';
 import { CreateHoaDonDto, UpdateHoaDonDto } from './dto/hoa_don.dto';
+import { KhoHangHoaService } from '../kho_vat_tu/kho_vat_tu.service';
 
 interface Paging {
   page: number;
@@ -21,8 +23,8 @@ interface HoaDonFilters {
   search?: string;
 }
 
-type DanhSachSanPhamItem = {
-  SAN_PHAM_ID: number;
+type DanhSachHangHoaItem = {
+  HANG_HOA_ID: number;
   SO_LUONG: number;
 };
 
@@ -37,12 +39,53 @@ export class HoaDonService {
     @InjectModel(HoaDonSanPham)
     private readonly hoaDonSanPhamModel: typeof HoaDonSanPham,
 
-    @InjectModel(SanPham)
-    private readonly sanPhamModel: typeof SanPham,
+    @InjectModel(KhoHangHoa)
+    private readonly hangHoaModel: typeof KhoHangHoa,
 
     @InjectModel(KhuyenMai)
     private readonly khuyenMaiModel: typeof KhuyenMai,
+
+    @InjectModel(LichHen)
+    private readonly lichHenModel: typeof LichHen,
+
+    private readonly khoHangHoaService: KhoHangHoaService,
   ) {}
+
+  private isPaidStatus(status?: string | null) {
+    if (!status) return false;
+    const s = String(status).trim().toUpperCase();
+    return s === 'DA_THANH_TOAN' || s === 'PAID';
+  }
+
+  private async maybeAutoConsumeVatTuByLichHen(
+    lichHenId: number,
+    transaction: Transaction,
+  ) {
+    const lichHen = await this.lichHenModel.findByPk(lichHenId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!lichHen) {
+      throw new NotFoundException(`Không tìm thấy lịch hẹn với ID ${lichHenId}`);
+    }
+
+    if (lichHen.TRANG_THAI === AppointmentStatus.COMPLETED) {
+      return;
+    }
+
+    await this.khoHangHoaService.xuatKhoTheoDichVu(
+      lichHen.DICH_VU_ID,
+      lichHen.ID,
+      'Hệ thống (từ hóa đơn)',
+      transaction,
+    );
+
+    await lichHen.update(
+      { TRANG_THAI: AppointmentStatus.COMPLETED } as any,
+      { transaction },
+    );
+  }
 
   async paginate(filters: HoaDonFilters, paging: Paging) {
     const { page, limit } = paging;
@@ -65,7 +108,7 @@ export class HoaDonService {
       include: [
         {
           model: this.hoaDonSanPhamModel,
-          include: [this.sanPhamModel],
+          include: [this.hangHoaModel],
         },
       ],
     });
@@ -86,7 +129,7 @@ export class HoaDonService {
       include: [
         {
           model: this.hoaDonSanPhamModel,
-          include: [this.sanPhamModel],
+          include: [this.hangHoaModel],
         },
       ],
     });
@@ -94,9 +137,9 @@ export class HoaDonService {
 
   async create(payload: CreateHoaDonDto) {
     return await this.sequelize.transaction(async (transaction) => {
-      const dsSanPham = payload.DANH_SACH_SAN_PHAM ?? [];
+      const dsHangHoa = payload.DANH_SACH_SAN_PHAM ?? [];
 
-      this.validateDanhSachSanPham(dsSanPham);
+      this.validateDanhSachHangHoa(dsHangHoa);
 
       const existing = await this.hoaDonModel.findOne({
         where: { MA_HOA_DON: payload.MA_HOA_DON },
@@ -127,19 +170,15 @@ export class HoaDonService {
       }
 
       const tienSanPham = await this.taoChiTietTamVaTinhTienSanPham(
-        dsSanPham,
+        dsHangHoa,
         transaction,
         false,
       );
 
-      const giamGiaKhuyenMai = await this.tinhGiamGiaKhuyenMai(
-        payload.KHUYEN_MAI_ID ?? null,
-        tienDichVu + tienSanPham,
-        transaction,
-      );
-
       const tongTien = tienDichVu + tienSanPham;
-      const giamGia = giamGiaNhap + giamGiaKhuyenMai;
+      // Frontend đã tính giảm giá từ khuyến mãi rồi gửi qua GIAM_GIA
+      // => Không cần tính lại để tránh gấp đôi
+      const giamGia = giamGiaNhap;
 
       // --- CẬP NHẬT LẠI CÔNG THỨC TÍNH THÀNH TIỀN ---
       const thanhTien = Math.max(tongTien - giamGia - tienCoc, 0);
@@ -165,13 +204,19 @@ export class HoaDonService {
         { transaction },
       );
 
-      await this.taoChiTietVaTruKho(hoaDon.ID, dsSanPham, transaction);
+      await this.taoChiTietVaTruKho(hoaDon.ID, dsHangHoa, transaction);
+
+      // ⭐ Khi hóa đơn đã thanh toán → tự động trừ vật tư theo định mức dịch vụ
+      // (đảm bảo chỉ trừ 1 lần bằng cách đánh dấu lịch hẹn COMPLETED)
+      if (this.isPaidStatus(payload.TRANG_THAI_THANH_TOAN)) {
+        await this.maybeAutoConsumeVatTuByLichHen(payload.LICH_HEN_ID, transaction);
+      }
 
       return await this.hoaDonModel.findByPk(hoaDon.ID, {
         include: [
           {
             model: this.hoaDonSanPhamModel,
-            include: [this.sanPhamModel],
+            include: [this.hangHoaModel],
           },
         ],
         transaction,
@@ -181,14 +226,29 @@ export class HoaDonService {
 
   async update(id: number, payload: UpdateHoaDonDto) {
     return await this.sequelize.transaction(async (transaction) => {
-      const dsSanPham = payload.DANH_SACH_SAN_PHAM ?? [];
+      const dsHangHoa = payload.DANH_SACH_SAN_PHAM ?? [];
 
-      this.validateDanhSachSanPham(dsSanPham);
+      this.validateDanhSachHangHoa(dsHangHoa);
 
       const hoaDon = await this.hoaDonModel.findByPk(id, { transaction });
 
       if (!hoaDon) {
         return null;
+      }
+
+      const willPaid =
+        payload.TRANG_THAI_THANH_TOAN !== undefined
+          ? this.isPaidStatus(payload.TRANG_THAI_THANH_TOAN)
+          : this.isPaidStatus(hoaDon.TRANG_THAI_THANH_TOAN);
+
+      // VÁ LỖI: Nhận diện và chặn tuyệt đối thao tác chỉnh sửa những hoá đơn đã thanh toán
+      if (
+        hoaDon.TRANG_THAI_THANH_TOAN === 'PAID' ||
+        hoaDon.TRANG_THAI_THANH_TOAN === 'DA_THANH_TOAN'
+      ) {
+        throw new BadRequestException(
+          'Không thể chỉnh sửa thay đổi Hóa đơn đã được thanh toán. Vui lòng lập hóa đơn hoàn trả nếu có sai sót!',
+        );
       }
 
       const tienDichVu = Number(
@@ -220,24 +280,20 @@ export class HoaDonService {
       });
 
       const tienSanPham = await this.taoChiTietTamVaTinhTienSanPham(
-        dsSanPham,
+        dsHangHoa,
         transaction,
         false,
       );
 
-      const giamGiaKhuyenMai = await this.tinhGiamGiaKhuyenMai(
-        payload.KHUYEN_MAI_ID ?? hoaDon.KHUYEN_MAI_ID ?? null,
-        tienDichVu + tienSanPham,
-        transaction,
-      );
-
       const tongTien = tienDichVu + tienSanPham;
-      const giamGia = giamGiaNhap + giamGiaKhuyenMai;
+      // Frontend đã tính giảm giá từ khuyến mãi rồi gửi qua GIAM_GIA
+      // => Không cần tính lại để tránh gấp đôi
+      const giamGia = giamGiaNhap;
 
       // --- CẬP NHẬT CÔNG THỨC THÀNH TIỀN KHI EDIT ---
       const thanhTien = Math.max(tongTien - giamGia - tienCoc, 0);
 
-      await this.taoChiTietVaTruKho(id, dsSanPham, transaction);
+      await this.taoChiTietVaTruKho(id, dsHangHoa, transaction);
 
       await hoaDon.update(
         {
@@ -272,11 +328,23 @@ export class HoaDonService {
         { transaction },
       );
 
+      // ⭐ Nếu cập nhật hóa đơn sang đã thanh toán → tự động trừ vật tư theo định mức
+      if (willPaid) {
+        const lichHenIdToConsume =
+          payload.LICH_HEN_ID ?? (hoaDon.LICH_HEN_ID as any);
+        if (lichHenIdToConsume) {
+          await this.maybeAutoConsumeVatTuByLichHen(
+            Number(lichHenIdToConsume),
+            transaction,
+          );
+        }
+      }
+
       return await this.hoaDonModel.findByPk(id, {
         include: [
           {
             model: this.hoaDonSanPhamModel,
-            include: [this.sanPhamModel],
+            include: [this.hangHoaModel],
           },
         ],
         transaction,
@@ -305,76 +373,83 @@ export class HoaDonService {
     });
   }
 
-  private validateDanhSachSanPham(danhSachSanPham?: DanhSachSanPhamItem[]) {
-    if (danhSachSanPham == null) {
+  private validateDanhSachHangHoa(danhSachHangHoa?: DanhSachHangHoaItem[]) {
+    if (danhSachHangHoa == null) {
       return;
     }
 
-    if (!Array.isArray(danhSachSanPham)) {
+    if (!Array.isArray(danhSachHangHoa)) {
       throw new BadRequestException('DANH_SACH_SAN_PHAM không hợp lệ');
     }
 
-    if (danhSachSanPham.length === 0) {
+    if (danhSachHangHoa.length === 0) {
       return;
     }
 
     const seenIds = new Set<number>();
 
-    for (const item of danhSachSanPham) {
-      if (!Number.isInteger(item.SAN_PHAM_ID) || item.SAN_PHAM_ID <= 0) {
-        throw new BadRequestException('SAN_PHAM_ID không hợp lệ');
+    for (const item of danhSachHangHoa) {
+      if (!Number.isInteger(item.HANG_HOA_ID) || item.HANG_HOA_ID <= 0) {
+        throw new BadRequestException('HANG_HOA_ID không hợp lệ');
       }
 
       if (!Number.isInteger(item.SO_LUONG) || item.SO_LUONG <= 0) {
         throw new BadRequestException(
-          `Số lượng của sản phẩm ID ${item.SAN_PHAM_ID} phải lớn hơn 0`,
+          `Số lượng của hàng hóa ID ${item.HANG_HOA_ID} phải lớn hơn 0`,
         );
       }
 
-      if (seenIds.has(item.SAN_PHAM_ID)) {
+      if (seenIds.has(item.HANG_HOA_ID)) {
         throw new BadRequestException(
-          `Sản phẩm ID ${item.SAN_PHAM_ID} đang bị trùng trong hóa đơn`,
+          `Hàng hóa ID ${item.HANG_HOA_ID} đang bị trùng trong hóa đơn`,
         );
       }
 
-      seenIds.add(item.SAN_PHAM_ID);
+      seenIds.add(item.HANG_HOA_ID);
     }
   }
 
   private async taoChiTietTamVaTinhTienSanPham(
-    danhSachSanPham: DanhSachSanPhamItem[] = [],
+    danhSachHangHoa: DanhSachHangHoaItem[] = [],
     transaction: Transaction,
     lockStock = false,
   ) {
     let tienSanPham = 0;
 
-    for (const item of danhSachSanPham) {
-      const sanPham = await this.sanPhamModel.findByPk(item.SAN_PHAM_ID, {
+    for (const item of danhSachHangHoa) {
+      const hangHoa = await this.hangHoaModel.findByPk(item.HANG_HOA_ID, {
         transaction,
         ...(lockStock ? { lock: transaction.LOCK.UPDATE } : {}),
       });
 
-      if (!sanPham) {
+      if (!hangHoa) {
         throw new NotFoundException(
-          `Không tìm thấy sản phẩm với ID là ${item.SAN_PHAM_ID}`,
+          `Không tìm thấy hàng hóa với ID là ${item.HANG_HOA_ID}`,
         );
       }
 
-      const tenSanPham = sanPham.TEN_SAN_PHAM || `ID ${sanPham.ID}`;
+      const tenHangHoa = hangHoa.TEN_HANG || `ID ${hangHoa.ID}`;
 
-      if (!sanPham.DANG_HOAT_DONG) {
+      // Chỉ cho phép bán lẻ hàng hóa loại 1 (Bán lẻ) hoặc 3 (Cả hai)
+      if (hangHoa.LOAI_HANG === LoaiHangHoa.TIEU_HAO) {
         throw new BadRequestException(
-          `Sản phẩm ${tenSanPham} đang ngừng hoạt động`,
+          `Hàng hóa "${tenHangHoa}" chỉ dùng nội bộ, không thể thêm vào hóa đơn`,
         );
       }
 
-      if (item.SO_LUONG > sanPham.SO_LUONG_TON) {
+      if (!hangHoa.DANG_HOAT_DONG) {
         throw new BadRequestException(
-          `Sản phẩm ${tenSanPham} chỉ còn ${sanPham.SO_LUONG_TON} trong kho`,
+          `Hàng hóa ${tenHangHoa} đang ngừng hoạt động`,
         );
       }
 
-      const donGia = Number(sanPham.GIA_BAN);
+      if (item.SO_LUONG > hangHoa.SO_LUONG_TON) {
+        throw new BadRequestException(
+          `Hàng hóa ${tenHangHoa} chỉ còn ${hangHoa.SO_LUONG_TON} trong kho`,
+        );
+      }
+
+      const donGia = Number(hangHoa.GIA_BAN ?? 0);
       const thanhTien = donGia * item.SO_LUONG;
 
       tienSanPham += thanhTien;
@@ -385,40 +460,47 @@ export class HoaDonService {
 
   private async taoChiTietVaTruKho(
     hoaDonId: number,
-    danhSachSanPham: DanhSachSanPhamItem[] = [],
+    danhSachHangHoa: DanhSachHangHoaItem[] = [],
     transaction: Transaction,
   ) {
-    for (const item of danhSachSanPham) {
-      const sanPham = await this.sanPhamModel.findByPk(item.SAN_PHAM_ID, {
+    for (const item of danhSachHangHoa) {
+      const hangHoa = await this.hangHoaModel.findByPk(item.HANG_HOA_ID, {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
 
-      if (!sanPham) {
+      if (!hangHoa) {
         throw new NotFoundException(
-          `Không tìm thấy sản phẩm với ID là ${item.SAN_PHAM_ID}`,
+          `Không tìm thấy hàng hóa với ID là ${item.HANG_HOA_ID}`,
         );
       }
 
-      if (!sanPham.DANG_HOAT_DONG) {
+      // Chỉ cho phép bán lẻ hàng hóa loại 1 (Bán lẻ) hoặc 3 (Cả hai)
+      if (hangHoa.LOAI_HANG === LoaiHangHoa.TIEU_HAO) {
         throw new BadRequestException(
-          `Sản phẩm ${sanPham.TEN_SAN_PHAM} đang ngừng hoạt động`,
+          `Hàng hóa "${hangHoa.TEN_HANG}" chỉ dùng nội bộ, không thể thêm vào hóa đơn`,
         );
       }
 
-      if (item.SO_LUONG > sanPham.SO_LUONG_TON) {
+      if (!hangHoa.DANG_HOAT_DONG) {
         throw new BadRequestException(
-          `Sản phẩm ${sanPham.TEN_SAN_PHAM} chỉ còn ${sanPham.SO_LUONG_TON} trong kho`,
+          `Hàng hóa ${hangHoa.TEN_HANG} đang ngừng hoạt động`,
         );
       }
 
-      const donGia = Number(sanPham.GIA_BAN);
+      if (item.SO_LUONG > hangHoa.SO_LUONG_TON) {
+        throw new BadRequestException(
+          `Hàng hóa ${hangHoa.TEN_HANG} chỉ còn ${hangHoa.SO_LUONG_TON} trong kho`,
+        );
+      }
+
+      const donGia = Number(hangHoa.GIA_BAN ?? 0);
       const thanhTien = donGia * item.SO_LUONG;
 
       await this.hoaDonSanPhamModel.create(
         {
           HOA_DON_ID: hoaDonId,
-          SAN_PHAM_ID: sanPham.ID,
+          HANG_HOA_ID: hangHoa.ID,
           SO_LUONG: item.SO_LUONG,
           DON_GIA: String(donGia),
           THANH_TIEN: String(thanhTien),
@@ -426,10 +508,10 @@ export class HoaDonService {
         { transaction },
       );
 
-      await sanPham.update(
+      await hangHoa.update(
         {
-          SO_LUONG_TON: sanPham.SO_LUONG_TON - item.SO_LUONG,
-        } as Partial<SanPham>,
+          SO_LUONG_TON: hangHoa.SO_LUONG_TON - item.SO_LUONG,
+        } as Partial<KhoHangHoa>,
         { transaction },
       );
     }
@@ -445,19 +527,19 @@ export class HoaDonService {
     });
 
     for (const item of chiTietCu) {
-      const sanPham = await this.sanPhamModel.findByPk(item.SAN_PHAM_ID, {
+      const hangHoa = await this.hangHoaModel.findByPk(item.HANG_HOA_ID, {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
 
-      if (!sanPham) {
+      if (!hangHoa) {
         continue;
       }
 
-      await sanPham.update(
+      await hangHoa.update(
         {
-          SO_LUONG_TON: sanPham.SO_LUONG_TON + item.SO_LUONG,
-        } as Partial<SanPham>,
+          SO_LUONG_TON: hangHoa.SO_LUONG_TON + item.SO_LUONG,
+        } as Partial<KhoHangHoa>,
         { transaction },
       );
     }
@@ -497,11 +579,19 @@ export class HoaDonService {
       );
     }
 
+    let soTienDuocGiam = 0;
+
     if (khuyenMai.LOAI_GIAM_GIA === 'PHAN_TRAM') {
       const percent = Number(khuyenMai.GIA_TRI_GIAM);
-      return (tongTien * percent) / 100;
+      soTienDuocGiam = (tongTien * percent) / 100;
+    } else if (
+      khuyenMai.LOAI_GIAM_GIA === 'TIEN_MAT' ||
+      khuyenMai.LOAI_GIAM_GIA === 'SO_TIEN'
+    ) {
+      soTienDuocGiam = Number(khuyenMai.GIA_TRI_GIAM);
     }
 
-    return 0;
+    // Đảm bảo không giảm lố dẫn đến âm tiền đơn hàng
+    return Math.min(soTienDuocGiam, tongTien);
   }
 }
